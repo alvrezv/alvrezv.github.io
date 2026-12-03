@@ -19,15 +19,32 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // Navegación suave y precisa al tocar cualquier categoría de la barra superior
   tabs.forEach((tab) => {
-    tab.addEventListener('click', () => {
-      setActiveTab(tab.dataset.target);
+    tab.addEventListener('click', (e) => {
+      e.preventDefault();
+      const targetId = tab.dataset.target;
+      const targetSection = document.getElementById(targetId);
+
+      setActiveTab(targetId);
+
+      if (targetSection) {
+        const headerOffset = 132;
+        const elementPosition = targetSection.getBoundingClientRect().top;
+        const offsetPosition = elementPosition + window.scrollY - headerOffset;
+
+        window.scrollTo({
+          top: offsetPosition,
+          behavior: 'smooth',
+        });
+      }
     });
   });
 
+  // Actualizar botón dorado activo mientras el usuario baja por la carta
   const observerOptions = {
     root: null,
-    rootMargin: '-25% 0px -65% 0px',
+    rootMargin: '-140px 0px -65% 0px',
     threshold: 0,
   };
 
