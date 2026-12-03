@@ -2,12 +2,12 @@
    VARIABLES DE IDENTIDAD VISUAL — DELIRIO
    ========================================= */
 :root {
-  --bg-main: #0B0B0C;          /* Negro profundo mate */
-  --bg-card: #141417;          /* Carbón oscuro */
+  --bg-main: #0B0B0C;
+  --bg-card: #141417;
   --bg-card-hover: #1A1A1F;
-  --text-primary: #F5F2EB;     /* Blanco cálido */
-  --text-secondary: #A39E93;   /* Gris piedra cálido */
-  --accent-gold: #D4AF37;      /* Dorado champagne */
+  --text-primary: #F5F2EB;
+  --text-secondary: #A39E93;
+  --accent-gold: #D4AF37;
   --accent-gold-hover: #E5C158;
   --border-gold: rgba(212, 175, 55, 0.24);
   --border-subtle: rgba(255, 255, 255, 0.07);
@@ -155,7 +155,6 @@ body {
   padding: 0 8px;
 }
 
-/* HORARIOS INTEGRADOS EN LA PORTADA */
 .hero-hours {
   display: inline-flex;
   align-items: center;
@@ -589,7 +588,6 @@ body {
   color: var(--accent-gold);
 }
 
-/* BLOQUE FINAL: DIRECCIÓN AL LADO DEL MAPA */
 .location-split {
   scroll-margin-top: 76px;
   background-color: var(--bg-card);
