@@ -703,9 +703,11 @@ body {
 
 .modal-image-wrap {
   width: 100%;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 4 / 5;
+  max-height: 62dvh;
   background-color: #0B0B0C;
   overflow: hidden;
+}
 }
 
 .modal-image-wrap img {
