@@ -3,7 +3,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const sections = document.querySelectorAll('.menu-category');
   const tabsContainer = document.getElementById('categoryTabs');
 
-  // Función para activar visualmente la pestaña y centrarla en móvil
   function setActiveTab(targetId) {
     tabs.forEach((tab) => {
       const isMatch = tab.dataset.target === targetId;
@@ -20,14 +19,12 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Marcar pestaña al hacer clic
   tabs.forEach((tab) => {
     tab.addEventListener('click', () => {
       setActiveTab(tab.dataset.target);
     });
   });
 
-  // Detectar automáticamente qué categoría está viendo el cliente al bajar
   const observerOptions = {
     root: null,
     rootMargin: '-25% 0px -65% 0px',
@@ -43,4 +40,51 @@ document.addEventListener('DOMContentLoaded', () => {
   }, observerOptions);
 
   sections.forEach((section) => observer.observe(section));
+
+  // Modal de fotografía al tocar un plato
+  const modal = document.getElementById('dishModal');
+  const modalBackdrop = document.getElementById('modalBackdrop');
+  const modalClose = document.getElementById('modalClose');
+  const modalImg = document.getElementById('modalImg');
+  const modalTitle = document.getElementById('modalTitle');
+  const modalDesc = document.getElementById('modalDesc');
+  const modalPrice = document.getElementById('modalPrice');
+
+  function openDishModal(card) {
+    const imgSrc = card.dataset.img;
+    if (!imgSrc) return;
+
+    const name = card.querySelector('.dish-name')?.textContent || '';
+    const desc = card.querySelector('.dish-desc')?.textContent || '';
+    const price = card.querySelector('.dish-price')?.textContent || '';
+
+    modalImg.src = imgSrc;
+    modalImg.alt = name;
+    modalTitle.textContent = name;
+    modalDesc.textContent = desc;
+    modalDesc.style.display = desc ? 'block' : 'none';
+    modalPrice.textContent = price;
+
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeDishModal() {
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+
+  document.querySelectorAll('.dish-card[data-img]').forEach((card) => {
+    card.addEventListener('click', () => openDishModal(card));
+  });
+
+  modalClose.addEventListener('click', closeDishModal);
+  modalBackdrop.addEventListener('click', closeDishModal);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal.classList.contains('open')) {
+      closeDishModal();
+    }
+  });
 });
