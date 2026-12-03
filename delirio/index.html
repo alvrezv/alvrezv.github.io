@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
 
@@ -53,22 +53,30 @@
 
         <div class="promos-carousel">
           <article class="promo-card">
-            <span class="promo-badge">TODOS LOS VIERNES</span>
-            <h3>Happy Hour 2x1</h3>
-            <p>2x1 en toda nuestra coctelería seleccionada. Ideal para comenzar la noche en Delirio.</p>
+            <div>
+              <span class="promo-badge">LUNES A VIERNES · 12:30 A 15:30</span>
+              <h3>El Almuerzo</h3>
+              <p>Menú ejecutivo de tres tiempos diferente cada día de la semana. Bebidas, jugos y alcoholes disponibles a la carta.</p>
+            </div>
+            <span class="promo-price">$10.600</span>
           </article>
 
           <article class="promo-card">
-            <span class="promo-badge">PARA COMPARTIR</span>
-            <h3>Tabla Kallfuko</h3>
-            <p>Lomo a la plancha, chupe de jaiba, ceviche de salmón en leche de tigre de ají amarillo, papas fritas y tostadas.</p>
+            <div>
+              <span class="promo-badge">TODOS LOS VIERNES</span>
+              <h3>Happy Hour 2x1</h3>
+              <p>2x1 en toda nuestra coctelería seleccionada. Ideal para comenzar la noche en Delirio.</p>
+            </div>
+            <span class="promo-price">Coctelería</span>
+          </article>
+
+          <article class="promo-card">
+            <div>
+              <span class="promo-badge">PARA COMPARTIR</span>
+              <h3>Tabla Kallfuko</h3>
+              <p>Lomo a la plancha, chupe de jaiba, ceviche de salmón en leche de tigre de ají amarillo, papas fritas y tostadas.</p>
+            </div>
             <span class="promo-price">$29.500</span>
-          </article>
-
-          <article class="promo-card">
-            <span class="promo-badge">SIGNATURE</span>
-            <h3>Coctelería de Autor</h3>
-            <p>Descubre creaciones como Old Fashioned con cordial de murta, Paloma Jamaica y Delirio Mule.</p>
           </article>
         </div>
       </div>
@@ -627,12 +635,120 @@
       </div>
     </section>
 
-    <!-- ESPACIO RESERVADO PARA EL PASO 5 (UBICACIÓN, HORARIOS, WHATSAPP Y RESEÑAS) -->
-    <section id="contacto" class="placeholder-section">
-      <p>Aquí construiremos Ubicación, Horarios, WhatsApp y Reseñas en el siguiente paso...</p>
+    <!-- SECCIÓN 4: INFORMACIÓN DEL RESTAURANTE, UBICACIÓN, HORARIOS Y RESEÑAS -->
+    <section class="info-section" id="contacto">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">VISÍTANOS</span>
+          <h2 class="section-title">Ubicación, Horarios y Reservas</h2>
+        </div>
+
+        <div class="info-grid">
+          <!-- TARJETA HORARIOS -->
+          <div class="info-card">
+            <span class="info-label">HORARIOS DE ATENCIÓN</span>
+            <ul class="hours-list">
+              <li>
+                <span>Lunes a Jueves</span>
+                <strong>12:30 a 22:00 hrs</strong>
+              </li>
+              <li>
+                <span>Viernes y Sábados</span>
+                <strong>12:30 a 01:30 am</strong>
+              </li>
+            </ul>
+          </div>
+
+          <!-- TARJETA UBICACIÓN -->
+          <div class="info-card">
+            <span class="info-label">DIRECCIÓN</span>
+            <p class="info-address">José Miguel Carrera 154, Calbuco, Los Lagos</p>
+            <div class="map-embed">
+              <iframe
+                title="Mapa ubicación Delirio Calbuco"
+                src="https://maps.google.com/maps?q=Jose%20Miguel%20Carrera%20154,%20Calbuco,%20Chile&t=&z=16&ie=UTF8&iwloc=&output=embed"
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade">
+              </iframe>
+            </div>
+            <a
+              href="https://www.google.com/maps/search/?api=1&query=Jose+Miguel+Carrera+154+Calbuco+Los+Lagos"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-outline btn-small">
+              Cómo llegar en Google Maps
+            </a>
+          </div>
+
+          <!-- TARJETA RESERVAS Y REDES -->
+          <div class="info-card">
+            <span class="info-label">RESERVAS Y CONTACTO</span>
+            <p class="info-text">Reserva tu mesa para hoy o escríbenos directamente para consultas.</p>
+            <div class="contact-buttons">
+              <a href="tel:+56652461081" class="btn btn-gold btn-small">
+                Llamar: (652) 461-081
+              </a>
+              <a
+                href="https://www.instagram.com/deliriocalbuco/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-outline btn-small">
+                Instagram @deliriocalbuco
+              </a>
+            </div>
+          </div>
+
+          <!-- TARJETA OPINIONES DE GOOGLE -->
+          <div class="info-card reviews-card">
+            <span class="info-label">OPINIONES DE GOOGLE</span>
+            <div class="stars" aria-label="5 estrellas">★★★★★</div>
+            <p class="info-text">¿Ya nos visitaste? Conoce la experiencia de otros clientes o déjanos tu reseña en Google.</p>
+            <a
+              href="https://www.google.com/search?q=Delirio+Calbuco+Jose+Miguel+Carrera+154+opiniones"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-outline btn-small">
+              Ver opiniones en Google
+            </a>
+          </div>
+        </div>
+      </div>
     </section>
   </main>
 
-  <script src="script.js"></script>
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="container">
+      <p class="footer-brand">DELIRIO</p>
+      <p class="footer-sub">José Miguel Carrera 154 · Calbuco, Los Lagos</p>
+      <a href="https://www.instagram.com/deliriocalbuco/" target="_blank" rel="noopener noreferrer" class="footer-ig">@deliriocalbuco</a>
+    </div>
+  </footer>
+
+  <!-- BOTÓN FLOTANTE DE RESERVA / CONTACTO -->
+  <a
+    href="tel:+56652461081"
+    class="floating-cta"
+    aria-label="Reservar mesa por teléfono">
+    <span>Reservar</span>
+  </a>
+
+  <!-- VENTANA EMERGENTE (MODAL) PARA FOTOS DE PLATOS -->
+  <div class="dish-modal" id="dishModal" aria-hidden="true">
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" id="modalClose" aria-label="Cerrar">×</button>
+      <div class="modal-image-wrap">
+        <img id="modalImg" src="" alt="">
+      </div>
+      <div class="modal-body">
+        <h3 id="modalTitle"></h3>
+        <p id="modalDesc"></p>
+        <span class="modal-price" id="modalPrice"></span>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js?v=3"></script>
 </body>
 </html>
