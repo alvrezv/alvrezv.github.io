@@ -1,321 +1,447 @@
-:root {
-  --fondo: #0b0b0b;
-  --fondo2: #141414;
-  --texto: #f2f2f0;
-  --suave: #9a9a96;
-  --linea: rgba(255, 255, 255, .14);
-  --acento: #f2f2f0;
+// ===== AQUÍ CAMBIAS TUS DATOS =====
+// 1) WhatsApp: código de Chile 56 + tu número, sin espacios ni +
+const WA = "https://wa.me/569XXXXXXXX";
+
+// 2) Precio del Pack NFC principal (ej: "$14.990"). Vacío = "Consultar precio"
+const PRECIO = "";
+
+// 3) Catálogo de productos: edita precios, fotos o quita los que no uses aún
+const PRODUCTOS = [
+  {
+    id: "placa-mostrador",
+    nombre: "Placa NFC Mostrador",
+    desc: "Placa impresa en 3D con PLA y chip NTAG215 grabado con tu enlace directo.",
+    precio: "Consultar precio",
+    foto: "img/placa.jpg",
+    estado: "Disponible",
+    personalizable: true,
+    specs: [
+      ["Material", "PLA de origen vegetal, impreso en 3D"],
+      ["Chip", "NFC NTAG215 (sin batería)"],
+      ["Compatibilidad", "iPhone y Android sin apps"],
+      ["Uso recomendado", "Interior / mostrador (evitar sol directo)"],
+      ["Fabricación", "Viña del Mar, Chile"]
+    ],
+    wa: "Hola, quiero cotizar la Placa NFC Mostrador"
+  },
+  {
+    id: "pack-nfc",
+    nombre: "Pack NFC · Placa + Página",
+    desc: "Placa personalizada + página web lista con carta/servicios, horarios, ubicación y WhatsApp.",
+    precio: "Consultar precio",
+    foto: "img/color-morado.jpg",
+    estado: "Más pedido",
+    personalizable: true,
+    specs: [
+      ["Incluye", "Placa NFC física + Página web a medida"],
+      ["Actualizaciones", "Editas precios o links sin cambiar la placa"],
+      ["Chip", "NFC NTAG215 grabado y probado"],
+      ["Envíos", "Despacho a todo Chile"],
+      ["Fabricación", "Viña del Mar, Chile"]
+    ],
+    wa: "Hola, quiero información sobre el Pack NFC (Placa + Página)"
+  },
+  {
+    id: "stickers-llaveros",
+    nombre: "Stickers y Llaveros NFC",
+    desc: "Formato compacto para mesas, credenciales o entrega directa a tus clientes.",
+    precio: "Próximamente",
+    foto: "",
+    estado: "Próximamente",
+    personalizable: false,
+    specs: [
+      ["Formato", "Compacto para mesas o llavero"],
+      ["Chip", "NFC NTAG215"],
+      ["Estado", "En preparación"]
+    ],
+    wa: "Hola, avísame cuando estén disponibles los Stickers y Llaveros NFC"
+  }
+];
+
+// 4) Colores disponibles (coinciden con tus fotos en img/ y el diseñador 3D)
+const COLORES = [
+  ["Negro", "#2d2f31", "img/color-negro.jpg"],
+  ["Blanco", "#e7e4df", "img/color-blanco.jpg"],
+  ["Morado", "#6c468f", "img/color-morado.jpg"],
+  ["Azul", "#2f4b8a", "img/color-azul.jpg"],
+  ["Celeste", "#7dafd5", "img/color-celeste.jpg"],
+  ["Verde menta", "#94cda6", "img/color-verde-menta.jpg"],
+  ["Naranja", "#dc6104", "img/color-naranja.jpg"],
+  ["Rojo", "#bf292a", "img/color-rojo.jpg"]
+];
+// =========================================
+
+document.querySelectorAll("[data-wa]").forEach(a => {
+  a.href = WA + "?text=" + encodeURIComponent(a.dataset.wa);
+});
+
+document.querySelectorAll("[data-precio]").forEach(el => {
+  if (PRECIO) el.textContent = PRECIO;
+});
+
+// ===== NAVEGACIÓN POR VISTAS CON TRANSICIÓN TIPO TUK =====
+const vistas = {
+  inicio: document.getElementById("vista-inicio"),
+  catalogo: document.getElementById("vista-catalogo"),
+  detalle: document.getElementById("vista-detalle"),
+  disena: document.getElementById("vista-disena")
+};
+
+function cambiarVista(nombre, ancla) {
+  if (!vistas[nombre]) return;
+  Object.entries(vistas).forEach(([k, el]) => {
+    el.classList.toggle("activa", k === nombre);
+  });
+
+  // Marca el enlace activo en barra superior y móvil
+  const vistaMenu = nombre === "detalle" ? "catalogo" : nombre;
+  document.querySelectorAll("[data-vista]").forEach(el => {
+    const esAncla = Boolean(el.dataset.ancla);
+    el.classList.toggle("activo", !esAncla && el.dataset.vista === vistaMenu);
+  });
+
+  if (ancla) {
+    requestAnimationFrame(() => {
+      const target = document.querySelector(ancla);
+      if (target) target.scrollIntoView({ behavior: "smooth" });
+    });
+  } else {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  // Fuerza recalcular el canvas 3D si se entra a Diséñala
+  if (nombre === "disena") window.dispatchEvent(new Event("resize"));
 }
 
-*, *::before, *::after { box-sizing: border-box; margin: 0; }
-html { scroll-behavior: smooth; }
-body { background: var(--fondo); color: var(--texto); font-family: system-ui, -apple-system, sans-serif; line-height: 1.5; overflow-x: hidden; }
-.wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+document.addEventListener("click", e => {
+  const trigger = e.target.closest("[data-vista]");
+  if (!trigger) return;
+  e.preventDefault();
+  cambiarVista(trigger.dataset.vista, trigger.dataset.ancla || "");
+});
 
-/* NAV */
-nav { position: sticky; top: 0; z-index: 30; background: rgba(11, 11, 11, .9); backdrop-filter: blur(8px); border-bottom: 1px solid var(--linea); }
-nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
-.logo { display: flex; align-items: center; text-decoration: none; color: var(--texto); font-weight: 800; letter-spacing: 3px; }
-.logo img { height: 28px; width: auto; display: block; }
-.logo-txt { display: none; }
-nav ul { display: flex; gap: 24px; list-style: none; padding: 0; }
-nav ul a { color: var(--suave); text-decoration: none; font-size: .9rem; transition: color .2s; position: relative; padding: 4px 0; }
-nav ul a:hover, nav ul a.activo { color: var(--texto); }
-nav ul a.activo::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px; background: var(--texto); border-radius: 2px; }
+// ===== RENDER DEL CATÁLOGO Y DETALLE DE PRODUCTO =====
+const gridCat = document.getElementById("catalogoGrid");
+const detalleCont = document.getElementById("detalleContenido");
+const btnVolver = document.getElementById("btnVolverCatalogo");
 
-/* SISTEMA DE VISTAS CON TRANSICIÓN TIPO TUK */
-.vista { display: none; opacity: 0; transform: translateY(14px); }
-.vista.activa { display: block; animation: entrarVista .38s cubic-bezier(.22, 1, .36, 1) forwards; }
-@keyframes entrarVista {
-  from { opacity: 0; transform: translateY(16px); }
-  to { opacity: 1; transform: translateY(0); }
+function abrirDetalle(prod) {
+  if (!detalleCont) return;
+  const imgHtml = prod.foto
+    ? `<img src="${prod.foto}" alt="${prod.nombre}" onerror="this.remove()">`
+    : `<span style="color:var(--suave);font-weight:800;letter-spacing:2px;">NOTNAME NFC</span>`;
+  const specsHtml = (prod.specs || [])
+    .map(([k, v]) => `<li><span>${k}</span><span>${v}</span></li>`)
+    .join("");
+  const btnDisena = prod.personalizable
+    ? `<button class="btn ghost" type="button" data-vista="disena">Elegir colores en 3D</button>`
+    : "";
+
+  detalleCont.innerHTML = `
+    <div class="detalle-foto">${imgHtml}</div>
+    <div class="detalle-info">
+      <span class="kicker">${prod.estado}</span>
+      <h1>${prod.nombre}</h1>
+      <p class="detalle-desc">${prod.desc}</p>
+      <div class="detalle-precio">${prod.precio}</div>
+      <ul class="specs">${specsHtml}</ul>
+      <div class="acciones">
+        <a class="btn" href="${WA}?text=${encodeURIComponent(prod.wa)}">${prod.estado === "Próximamente" ? "Avísame por WhatsApp" : "Pedir por WhatsApp"}</a>
+        ${btnDisena}
+      </div>
+      <p class="nota">Coordinamos el link a grabar, pago y envío a todo Chile por WhatsApp.</p>
+    </div>`;
+  cambiarVista("detalle");
 }
 
-.vista-head { display: flex; flex-wrap: wrap; gap: 20px; justify-content: space-between; align-items: flex-end; margin-bottom: 40px; }
-.vista-head h1 { font-size: clamp(2.2rem, 6vw, 3.6rem); font-weight: 800; letter-spacing: -1.5px; line-height: 1.05; margin: 6px 0 12px; }
-.vista-head .lead { color: var(--suave); max-width: 560px; font-size: 1.05rem; }
-.kicker { display: inline-block; font-size: .75rem; font-weight: 800; letter-spacing: 2.5px; color: var(--suave); }
-
-/* BOTONES */
-.btn {
-  display: inline-block; padding: 14px 26px; border-radius: 999px; font-weight: 700; text-decoration: none; cursor: pointer;
-  font-size: 1rem; font-family: inherit; background: var(--acento); color: #0b0b0b; border: 1px solid var(--acento);
-  transition: transform .15s, background .2s, color .2s;
-}
-.btn:hover { background: transparent; color: var(--texto); }
-.btn:active { transform: scale(.97); }
-.btn.ghost { background: transparent; color: var(--texto); border-color: var(--linea); }
-.btn.ghost:hover { border-color: var(--texto); }
-.btn.small { padding: 9px 18px; font-size: .85rem; }
-
-/* HERO CON SCROLL TIPO TUK */
-.hero-scroll { position: relative; min-height: 165vh; }
-.hero-sticky { position: sticky; top: 64px; min-height: calc(100vh - 64px); display: flex; align-items: center; padding: 36px 0; overflow: hidden; }
-.hero-sticky .wrap { display: grid; gap: 40px; align-items: center; width: 100%; }
-.hero-copy h1 { font-size: clamp(2.6rem, 8vw, 4.8rem); font-weight: 800; line-height: 1; letter-spacing: -2px; }
-.hero-copy p { color: var(--suave); font-size: 1.12rem; max-width: 500px; margin: 22px 0 30px; }
-.acciones { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
-.scroll-hint { display: inline-flex; align-items: center; gap: 8px; color: var(--suave); font-size: .85rem; margin-top: 22px; }
-.scroll-hint span { display: inline-block; animation: bajar 1.8s ease-in-out infinite; }
-@keyframes bajar { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
-
-.stage { position: relative; display: flex; justify-content: center; align-items: center; min-height: 390px; }
-.placa { width: 290px; height: 290px; transition: transform .12s linear; will-change: transform; }
-.onda { transform-box: fill-box; transform-origin: center; animation: onda 2.4s ease-out infinite; opacity: 0; }
-.onda:nth-of-type(2) { animation-delay: .8s; }
-.onda:nth-of-type(3) { animation-delay: 1.6s; }
-@keyframes onda { 0% { transform: scale(.4); opacity: .9; } 100% { transform: scale(3); opacity: 0; } }
-.flota { animation: flota 5s ease-in-out infinite; }
-@keyframes flota { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
-
-/* IPHONE CON NOTIFICACIÓN NFC */
-.iphone {
-  position: absolute;
-  width: 226px;
-  height: 410px;
-  border-radius: 38px;
-  background: linear-gradient(155deg, #2d3448 0%, #171923 45%, #0c0d12 100%);
-  border: 3px solid #8c92a4;
-  box-shadow: 0 28px 65px rgba(0, 0, 0, .78), inset 0 0 0 2px #0b0b0b;
-  padding: 12px 11px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  opacity: 0;
-  transform: translate(34px, 145px) rotate(-14deg) scale(.92);
-  will-change: transform, opacity;
-  pointer-events: none;
-}
-.iphone::before {
-  content: "";
-  position: absolute;
-  inset: 6px;
-  border-radius: 30px;
-  background: radial-gradient(120% 90% at 25% 15%, #3b4cca 0%, #7d2ae8 38%, #ff4d8d 74%, #ffb86c 100%);
-  z-index: 0;
-}
-.iphone > * { position: relative; z-index: 1; }
-.island { width: 72px; height: 18px; background: #09090b; border-radius: 999px; margin: 2px auto 8px; }
-.nfc-banner {
-  background: rgba(245, 245, 247, .94);
-  backdrop-filter: blur(10px);
-  color: #111;
-  border-radius: 16px;
-  padding: 9px 10px;
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, .28);
-  transform: translateY(-8px) scale(.96);
-  opacity: 0;
-  transition: transform .35s ease, opacity .35s ease;
-}
-.iphone.notified .nfc-banner { transform: translateY(0) scale(1); opacity: 1; }
-.nfc-badge {
-  width: 30px; height: 30px; border-radius: 8px; background: #0b0b0b; color: #f2f2f0;
-  display: grid; place-items: center; font-weight: 800; font-size: .65rem; letter-spacing: .5px; flex-shrink: 0;
-}
-.nfc-banner strong { display: block; font-size: .68rem; line-height: 1.2; }
-.nfc-banner span { display: block; font-size: .62rem; color: #52525b; }
-.ios-widgets { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-.ios-w {
-  background: rgba(15, 17, 26, .42);
-  backdrop-filter: blur(8px);
-  border-radius: 14px;
-  padding: 9px;
-  color: #fff;
-  font-size: .62rem;
-}
-.ios-w b { display: block; font-size: 1.15rem; font-weight: 700; line-height: 1.1; }
-.ios-dock {
-  margin-top: auto;
-  background: rgba(255, 255, 255, .26);
-  backdrop-filter: blur(10px);
-  border-radius: 18px;
-  padding: 7px;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
-}
-.ios-app { aspect-ratio: 1; border-radius: 10px; }
-.ios-app:nth-child(1) { background: #34c759; }
-.ios-app:nth-child(2) { background: #007aff; }
-.ios-app:nth-child(3) { background: #111113; }
-.ios-app:nth-child(4) { background: #25d366; }
-
-/* CINTA */
-.cinta { overflow: hidden; border-block: 1px solid var(--linea); padding: 16px 0; }
-.cinta div { display: flex; width: max-content; animation: mover 26s linear infinite; }
-.cinta span { padding: 0 28px; font-weight: 800; letter-spacing: 4px; font-size: .85rem; color: var(--suave); white-space: nowrap; }
-@keyframes mover { to { transform: translateX(-50%); } }
-
-/* SECCIONES */
-section { padding: 76px 0; }
-section.alt { background: var(--fondo2); }
-h2 { font-size: clamp(1.8rem, 5vw, 2.8rem); font-weight: 800; letter-spacing: -1px; line-height: 1.1; margin-bottom: 40px; max-width: 640px; }
-.tarjetas { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
-.card { border: 1px solid var(--linea); border-radius: 20px; padding: 28px; background: var(--fondo); transition: transform .25s, border-color .25s; }
-.card:hover { transform: translateY(-6px); border-color: var(--texto); }
-.card .problema { color: var(--suave); font-size: .95rem; margin-bottom: 18px; }
-.card h3 { font-size: 1.3rem; margin-bottom: 8px; }
-.card p { color: var(--suave); }
-.ico { width: 44px; height: 44px; fill: none; stroke: var(--texto); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 20px; display: block; }
-.card:hover .ico { animation: salta .5s ease; }
-@keyframes salta { 50% { transform: translateY(-6px) scale(1.08); } }
-
-/* CATÁLOGO */
-.catalogo-grid { display: grid; gap: 22px; grid-template-columns: repeat(auto-fit, minmax(275px, 1fr)); }
-.prod-card { border: 1px solid var(--linea); border-radius: 22px; overflow: hidden; background: var(--fondo2); display: flex; flex-direction: column; transition: transform .25s, border-color .25s; }
-.prod-card:hover { transform: translateY(-5px); border-color: var(--texto); }
-.prod-media { aspect-ratio: 4 / 3; background: #1c1c1c; display: grid; place-items: center; overflow: hidden; position: relative; cursor: pointer; }
-.prod-media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .4s; }
-.prod-card:hover .prod-media img { transform: scale(1.04); }
-.prod-badge { position: absolute; top: 12px; left: 12px; background: rgba(11, 11, 11, .88); border: 1px solid var(--linea); padding: 4px 10px; border-radius: 999px; font-size: .72rem; letter-spacing: 1px; text-transform: uppercase; z-index: 2; }
-.prod-body { padding: 22px; display: flex; flex-direction: column; flex: 1; }
-.prod-body h3 { font-size: 1.22rem; margin-bottom: 6px; }
-.prod-body p { color: var(--suave); font-size: .92rem; margin-bottom: 16px; }
-.prod-precio { font-size: 1.35rem; font-weight: 800; margin-top: auto; margin-bottom: 14px; }
-.prod-acciones { display: flex; gap: 10px; flex-wrap: wrap; }
-
-/* GALERÍA DE COLORES EN CATÁLOGO */
-.galeria-bloque { margin-top: 64px; padding-top: 48px; border-top: 1px solid var(--linea); }
-.galeria-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
-.color-item { overflow: hidden; border-radius: 18px; border: 1px solid var(--linea); background: var(--fondo2); }
-.color-item img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; display: block; transition: transform .35s; }
-.color-item:hover img { transform: scale(1.04); }
-.color-item figcaption { padding: 10px 14px; font-weight: 700; font-size: .9rem; display: flex; justify-content: space-between; align-items: center; }
-.color-dot { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .4); }
-
-/* DETALLE DE PRODUCTO */
-.volver { margin-bottom: 28px; }
-.detalle-grid { display: grid; gap: 40px; align-items: start; }
-.detalle-foto { border-radius: 24px; overflow: hidden; border: 1px solid var(--linea); background: var(--fondo2); aspect-ratio: 4 / 3; display: grid; place-items: center; }
-.detalle-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.detalle-info h1 { font-size: clamp(2rem, 5vw, 3rem); font-weight: 800; line-height: 1.08; margin: 10px 0 14px; }
-.detalle-precio { font-size: 2rem; font-weight: 800; margin: 18px 0; }
-.detalle-desc { color: var(--suave); font-size: 1.05rem; margin-bottom: 24px; }
-.specs { list-style: none; padding: 0; border-top: 1px solid var(--linea); margin-bottom: 26px; }
-.specs li { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--linea); }
-.specs li span:first-child { color: var(--suave); }
-.specs li span:last-child { font-weight: 700; text-align: right; }
-.nota { color: var(--suave); font-size: .9rem; margin-top: 16px; }
-
-/* PACK / COMPRA */
-.pack .card ul { list-style: none; padding: 0; margin-top: 16px; }
-.pack .card li { padding: 10px 0 10px 28px; position: relative; border-bottom: 1px solid var(--linea); color: var(--suave); }
-.pack .card li::before { content: "✓"; position: absolute; left: 0; font-weight: 800; color: var(--texto); }
-.compra {
-  margin-top: 32px; display: flex; flex-wrap: wrap; gap: 24px; align-items: center; justify-content: space-between;
-  border: 1px solid var(--texto); border-radius: 24px; padding: 28px; background: var(--fondo2);
-}
-.compra small { display: block; color: var(--suave); letter-spacing: 2px; font-size: .75rem; margin-bottom: 8px; }
-.compra .valor { font-size: clamp(2rem, 7vw, 3rem); font-weight: 800; letter-spacing: -1px; line-height: 1; }
-.garantias { list-style: none; padding: 0; margin-top: 20px; display: flex; flex-wrap: wrap; gap: 8px 28px; color: var(--suave); font-size: .95rem; }
-.garantias li::before { content: "✓ "; font-weight: 800; color: var(--texto); }
-.sub { font-size: 1.3rem; font-weight: 800; margin: 44px 0 20px; }
-
-/* DISEÑADOR 3D */
-.disena { display: grid; gap: 28px; align-items: start; }
-.visor {
-  position: relative; border-radius: 24px; overflow: hidden; aspect-ratio: 4 / 3;
-  background: radial-gradient(120% 100% at 50% 35%, #dcd9d3 0%, #bdb9b2 100%);
-}
-.visor canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; }
-.visor canvas:active { cursor: grabbing; }
-.visor canvas:focus-visible { outline: 2px solid #0b0b0b; outline-offset: -4px; }
-.pista { position: absolute; left: 16px; bottom: 14px; font-size: .8rem; color: #4a4843; pointer-events: none; }
-.visor .btn { position: absolute; right: 14px; bottom: 12px; background: #0b0b0b; color: #f2f2f0; border-color: #0b0b0b; }
-.visor .btn:hover { background: transparent; color: #0b0b0b; }
-.grupo { margin-bottom: 22px; }
-.grupo h3 { font-size: 1rem; margin-bottom: 12px; }
-.swatches { display: flex; flex-wrap: wrap; gap: 12px; }
-.sw { width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .35); cursor: pointer; padding: 0; transition: transform .15s; }
-.sw:hover { transform: scale(1.1); }
-.sw[aria-pressed="true"] { outline: 2px solid var(--texto); outline-offset: 3px; }
-.resumen { color: var(--suave); margin: 4px 0 18px; }
-.resumen b { color: var(--texto); }
-.panel .fila { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-.panel .nota { margin-top: 14px; }
-
-/* LÍNEA DE TIEMPO */
-.linea { list-style: none; padding: 0; counter-reset: hito; }
-.hito { counter-increment: hito; position: relative; margin-left: 12px; padding: 0 0 32px 44px; border-left: 1px solid var(--linea); }
-.hito:last-child { padding-bottom: 0; border-left-color: transparent; }
-.hito::before {
-  content: counter(hito); position: absolute; left: -13px; top: 0; width: 26px; height: 26px; border-radius: 50%;
-  background: var(--fondo); border: 1px solid var(--texto); display: flex; align-items: center; justify-content: center; font-size: .75rem; font-weight: 800;
-}
-.hito h3 { font-size: 1.1rem; margin-bottom: 4px; }
-.hito p { color: var(--suave); font-size: .95rem; }
-.destinos { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
-.destino { border: 1px solid var(--linea); border-radius: 16px; padding: 18px 20px; background: var(--fondo); }
-.destino b { display: block; margin-bottom: 4px; }
-.destino span { color: var(--suave); font-size: .9rem; }
-
-/* FAQ */
-details { border-bottom: 1px solid var(--linea); padding: 20px 0; max-width: 720px; }
-summary { cursor: pointer; font-weight: 700; font-size: 1.05rem; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
-summary::-webkit-details-marker { display: none; }
-summary::after { content: "+"; font-size: 1.4rem; transition: transform .25s; }
-details[open] summary::after { transform: rotate(45deg); }
-details p { color: var(--suave); margin-top: 12px; }
-
-/* BOTONES FLOTANTES */
-.flotantes { position: fixed; right: 18px; bottom: 18px; z-index: 40; display: flex; flex-direction: column; gap: 10px; }
-.fab { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; color: #fff; text-decoration: none; box-shadow: 0 10px 25px rgba(0, 0, 0, .45); transition: transform .2s; }
-.fab:hover { transform: scale(1.08); }
-.fab.wa { background: #25d366; }
-.fab.ig { background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fd5949 45%, #d6249f 60%, #285AEB 90%); }
-.fab svg { width: 22px; height: 22px; fill: currentColor; }
-
-/* BARRA INFERIOR MÓVIL */
-.nav-movil {
-  display: none; position: fixed; left: 16px; right: 80px; bottom: 18px; z-index: 35;
-  background: rgba(20, 20, 20, .92); backdrop-filter: blur(10px); border: 1px solid var(--linea);
-  border-radius: 999px; padding: 4px; gap: 4px;
-}
-.nav-movil button {
-  flex: 1; background: transparent; border: 0; color: var(--suave); font-family: inherit; font-weight: 700;
-  font-size: .82rem; padding: 10px 8px; border-radius: 999px; cursor: pointer; transition: background .2s, color .2s;
-}
-.nav-movil button.activo { background: var(--texto); color: #0b0b0b; }
-
-.cierre { text-align: center; }
-.cierre h2 { margin: 0 auto 32px; }
-footer { border-top: 1px solid var(--linea); padding: 40px 0 84px; color: var(--suave); font-size: .9rem; }
-footer .wrap { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center; }
-footer a { color: var(--suave); text-decoration: none; margin-right: 18px; }
-footer a:hover { color: var(--texto); }
-
-/* APARECER AL HACER SCROLL */
-.rev { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
-.rev.in { opacity: 1; transform: none; }
-
-@media (prefers-reduced-motion: reduce) {
-  .rev { opacity: 1; transform: none; transition: none; }
-  .vista.activa { animation: none; opacity: 1; transform: none; }
-  .onda, .flota, .cinta div, .scroll-hint span { animation: none; }
-  .hero-scroll { min-height: auto; }
-  .hero-sticky { position: static; }
-  .iphone { opacity: 1; transform: translate(34px, 30px) rotate(-10deg); }
+if (btnVolver) {
+  btnVolver.addEventListener("click", () => cambiarVista("catalogo"));
 }
 
-@media (min-width: 820px) {
-  .hero-sticky .wrap { grid-template-columns: 1.05fr .95fr; }
-  .detalle-grid { grid-template-columns: 1.05fr .95fr; }
-  .disena { grid-template-columns: 1.3fr .7fr; }
-  .linea { display: grid; grid-template-columns: repeat(5, 1fr); gap: 24px; }
-  .hito { margin-left: 0; padding: 44px 0 0; border-left: 0; border-top: 1px solid var(--linea); }
-  .hito:last-child { border-top-color: var(--linea); }
-  .hito::before { left: 0; top: -13px; }
-  .placa { width: 320px; height: 320px; }
-  footer { padding-bottom: 40px; }
+if (gridCat) {
+  PRODUCTOS.forEach(p => {
+    const card = document.createElement("article");
+    card.className = "prod-card";
+    const imgHtml = p.foto
+      ? `<img src="${p.foto}" alt="${p.nombre}" onerror="this.remove()">`
+      : `<span style="color:var(--suave);font-weight:700;letter-spacing:2px;">NOTNAME NFC</span>`;
+    card.innerHTML = `
+      <div class="prod-media">
+        ${p.estado ? `<span class="prod-badge">${p.estado}</span>` : ""}
+        ${imgHtml}
+      </div>
+      <div class="prod-body">
+        <h3>${p.nombre}</h3>
+        <p>${p.desc}</p>
+        <div class="prod-precio">${p.precio}</div>
+        <div class="prod-acciones">
+          <button class="btn small" type="button" data-detalle="${p.id}">Ver detalles</button>
+          <a class="btn ghost small" href="${WA}?text=${encodeURIComponent(p.wa)}">${p.estado === "Próximamente" ? "Avísame" : "Pedir"}</a>
+        </div>
+      </div>`;
+
+    card.querySelector(".prod-media").addEventListener("click", () => abrirDetalle(p));
+    card.querySelector("[data-detalle]").addEventListener("click", () => abrirDetalle(p));
+    gridCat.append(card);
+  });
 }
 
-@media (max-width: 640px) {
-  nav ul { display: none; }
-  .nav-movil { display: flex; }
-  .visor { aspect-ratio: 1 / 1; }
-  .hero-scroll { min-height: 150vh; }
-  .iphone { width: 196px; height: 356px; }
+// Render de las 8 fotos reales de colores en el Catálogo
+const galColores = document.getElementById("galeriaColores");
+if (galColores) {
+  COLORES.forEach(([nombre, hex, foto]) => {
+    const fig = document.createElement("figure");
+    fig.className = "color-item";
+    fig.innerHTML = `
+      <img src="${foto}" alt="Placa NFC ${nombre}" onerror="this.parentElement.remove()">
+      <figcaption><span>${nombre}</span><span class="color-dot" style="background:${hex}"></span></figcaption>`;
+    galColores.append(fig);
+  });
 }
+
+// ===== ANIMACIÓN SCROLL HERO TIPO TUK =====
+(function () {
+  const wrap = document.getElementById("heroScroll");
+  const phone = document.getElementById("iphoneHero");
+  const placa = document.getElementById("placaHero");
+  if (!wrap || !phone || !placa) return;
+
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  function actualizarHero() {
+    const rect = wrap.getBoundingClientRect();
+    const total = Math.max(1, rect.height - window.innerHeight);
+    const p = clamp(-rect.top / total, 0, 1);
+
+    const t = clamp((p - 0.08) / 0.64, 0, 1);
+    const ease = t * t * (3 - 2 * t);
+
+    const tx = 44 - 22 * ease;
+    const ty = 175 - 140 * ease;
+    const rot = -15 + 7 * ease;
+    const sc = 0.9 + 0.1 * ease;
+
+    phone.style.opacity = clamp(ease * 1.35, 0, 1).toFixed(3);
+    phone.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) rotate(${rot.toFixed(1)}deg) scale(${sc.toFixed(3)})`;
+    phone.classList.toggle("notified", ease > 0.68);
+
+    placa.style.transform = `scale(${(1 - 0.05 * ease).toFixed(3)}) translateY(${(-8 * ease).toFixed(1)}px)`;
+  }
+
+  window.addEventListener("scroll", actualizarHero, { passive: true });
+  window.addEventListener("resize", actualizarHero);
+  actualizarHero();
+})();
+
+// ===== DISEÑADOR 3D =====
+(function () {
+  const cv = document.getElementById("visor");
+  if (!cv || !cv.getContext || !COLORES.length) return;
+  const ctx = cv.getContext("2d");
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const rgbDe = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+
+  let iBase = 0, iTapa = Math.min(2, COLORES.length - 1);
+  let yaw = -0.55, pitch = 0.9;
+  let cierre = 0, objetivo = 0;
+  let auto = !reduce, arrastrando = false, visible = false, raf = 0, last = 0;
+  let W = 0, H = 0, dpr = 1;
+  const col = { base: rgbDe(COLORES[iBase][1]), tapa: rgbDe(COLORES[iTapa][1]) };
+
+  const N = 6, S = 2.0, R = 0.30, RIM = 0.08, FLOOR = 0.10, TOP = 0.22, LID = 1.80, LR = 0.24, LT = 0.09;
+
+  function rr(w, r, n) {
+    const h = w / 2, pts = [];
+    [[h - r, h - r, 0], [-h + r, h - r, 90], [-h + r, -h + r, 180], [h - r, -h + r, 270]].forEach(([cx, cy, a0]) => {
+      for (let i = 0; i <= n; i++) {
+        const a = (a0 + 90 * i / n) * Math.PI / 180;
+        pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+      }
+    });
+    return pts;
+  }
+
+  function paredes(poly, z0, z1, signo, tag) {
+    return poly.map((a, i) => {
+      const b = poly[(i + 1) % poly.length], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1;
+      return { tag, p: [[a[0], a[1], z0], [b[0], b[1], z0], [b[0], b[1], z1], [a[0], a[1], z1]], n: [signo * dy / l, -signo * dx / l, 0] };
+    });
+  }
+
+  const P = rr(S, R, N), Q = rr(S - 2 * RIM, R - RIM, N), L = rr(LID, LR, N);
+  const piso = { tag: "base", p: Q.map(q => [q[0], q[1], FLOOR]), n: [0, 0, 1] };
+  const tapaTop = { tag: "tapa", p: L.map(q => [q[0], q[1], LT]), n: [0, 0, 1] };
+  const bandeja = [...paredes(P, 0, TOP, 1, "base"), ...paredes(Q, FLOOR, TOP, -1, "base"), piso];
+
+  P.forEach((a, i) => {
+    const j = (i + 1) % P.length, b = P[j], c = Q[j], d = Q[i];
+    bandeja.push({ tag: "base", p: [[a[0], a[1], TOP], [b[0], b[1], TOP], [c[0], c[1], TOP], [d[0], d[1], TOP]], n: [0, 0, 1] });
+  });
+
+  const tapa = [...paredes(L, 0, LT, 1, "tapa"), tapaTop];
+  const trazar = pts => { ctx.beginPath(); pts.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); };
+
+  piso.decal = (to, ppu) => {
+    const cx = -0.12, cy = -0.22, z = FLOOR + 0.004;
+    const circ = (r, n) => Array.from({ length: n }, (_, i) => { const a = i * 2 * Math.PI / n; return to(cx + r * Math.cos(a), cy + r * Math.sin(a), z); });
+    trazar(circ(0.31, 40)); ctx.closePath(); ctx.fillStyle = "#dedcd8"; ctx.fill();
+    ctx.strokeStyle = "#8f8d89"; ctx.lineWidth = Math.max(0.6, ppu * 0.009);
+    [0.25, 0.20, 0.15, 0.10].forEach(r => { trazar(circ(r, 40)); ctx.closePath(); ctx.stroke(); });
+    trazar([[-0.035, -0.035], [0.035, -0.035], [0.035, 0.035], [-0.035, 0.035]].map(([dx, dy]) => to(cx + dx, cy + dy, z)));
+    ctx.closePath(); ctx.fillStyle = "#4a4845"; ctx.fill();
+  };
+
+  tapaTop.decal = (to, ppu) => {
+    const z = LT + 0.003, c = col.tapa, oscuro = (c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11) < 120;
+    ctx.strokeStyle = oscuro ? "rgba(255,255,255,.30)" : "rgba(0,0,0,.28)";
+    ctx.lineWidth = Math.max(0.8, ppu * 0.022); ctx.lineCap = "round"; ctx.lineJoin = "round";
+    const ov = Array.from({ length: 40 }, (_, i) => { const a = i * 2 * Math.PI / 40; return to(0.20 + 0.50 * Math.cos(a), -0.36 + 0.30 * Math.sin(a), z); });
+    trazar(ov); ctx.closePath(); ctx.stroke();
+    [0.10, 0.18, 0.26].forEach(r => {
+      trazar(Array.from({ length: 9 }, (_, i) => { const a = (-45 + 90 * i / 8) * Math.PI / 180; return to(-0.06 + r * Math.cos(a), -0.36 + r * Math.sin(a), z); }));
+      ctx.stroke();
+    });
+  };
+
+  const norm = v => { const l = Math.hypot(...v); return v.map(x => x / l); };
+  const LUZ1 = norm([-0.5, -0.35, 0.8]), LUZ2 = norm([0.6, 0.5, 0.2]);
+  const tono = (rgb, k) => "rgb(" + rgb.map(c => clamp(Math.round(c * k + 8), 0, 255)).join(",") + ")";
+
+  function dibujar() {
+    if (!W) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    const e = cierre * cierre * (3 - 2 * cierre);
+    const cs = Math.cos(yaw), sn = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const cxw = lerp(1.05, 0, e), cyw = lerp(0.18, 0, e), D = 16;
+    const ppu = Math.min(W, H * 1.3) / lerp(5.8, 4.4, e);
+    const proj = (x, y, z) => {
+      x -= cxw; y -= cyw;
+      const xr = x * cs - y * sn, yr = x * sn + y * cs;
+      const X = xr, Y = yr * sp + z * cp, Z = -yr * cp + z * sp, s = D / (D - Z);
+      return [W / 2 + X * s * ppu, H * 0.56 - Y * s * ppu, X, Y, Z];
+    };
+    const objetos = [
+      { caras: bandeja, ox: 0, oy: 0, oz: 0, a: 0, poly: P },
+      { caras: tapa, ox: lerp(2.15, 0, e), oy: lerp(0.35, 0, e), oz: lerp(0, FLOOR, e) + Math.sin(Math.PI * e) * 0.6, a: lerp(0.38, 0, e), poly: L }
+    ];
+
+    const BIG = 5000;
+    ctx.save();
+    ctx.shadowColor = "rgba(40,32,24,.5)"; ctx.shadowBlur = Math.max(10, ppu * 0.16) * dpr; ctx.shadowOffsetX = BIG * dpr;
+    ctx.fillStyle = "#000"; ctx.beginPath();
+    objetos.forEach(o => {
+      const ca = Math.cos(o.a), sa = Math.sin(o.a);
+      o.poly.forEach((v, i) => {
+        const q = proj(v[0] * ca - v[1] * sa + o.ox + 0.14, v[0] * sa + v[1] * ca + o.oy + 0.10, 0);
+        i ? ctx.lineTo(q[0] - BIG, q[1]) : ctx.moveTo(q[0] - BIG, q[1]);
+      });
+      ctx.closePath();
+    });
+    ctx.fill(); ctx.restore();
+
+    const lista = [];
+    objetos.forEach(o => {
+      const ca = Math.cos(o.a), sa = Math.sin(o.a);
+      const to = (lx, ly, lz) => proj(lx * ca - ly * sa + o.ox, lx * sa + ly * ca + o.oy, lz + o.oz);
+      o.caras.forEach(f => {
+        const pts = f.p.map(v => to(v[0], v[1], v[2]));
+        const nx = f.n[0] * ca - f.n[1] * sa, ny = f.n[0] * sa + f.n[1] * ca, nz = f.n[2];
+        const nyr = nx * sn + ny * cs, NX = nx * cs - ny * sn, NY = nyr * sp + nz * cp, NZ = -nyr * cp + nz * sp;
+        const v0 = pts[0];
+        if (NX * -v0[2] + NY * -v0[3] + NZ * (D - v0[4]) <= 0) return;
+        const k = 0.5 + 0.5 * Math.max(0, nx * LUZ1[0] + ny * LUZ1[1] + nz * LUZ1[2]) + 0.15 * Math.max(0, nx * LUZ2[0] + ny * LUZ2[1] + nz * LUZ2[2]);
+        lista.push({ z: pts.reduce((t, q) => t + q[4], 0) / pts.length, pts, c: tono(col[f.tag], k), f, to });
+      });
+    });
+    lista.sort((a, b) => a.z - b.z);
+    ctx.lineJoin = "round";
+    lista.forEach(it => {
+      trazar(it.pts); ctx.closePath();
+      ctx.fillStyle = it.c; ctx.strokeStyle = it.c; ctx.lineWidth = 0.8; ctx.fill(); ctx.stroke();
+      if (it.f.decal) it.f.decal(it.to, ppu);
+    });
+  }
+
+  function pedir() { if (!raf && visible) raf = requestAnimationFrame(tick); }
+  function tick(ts) {
+    raf = 0;
+    const dt = Math.min(0.05, last ? (ts - last) / 1000 : 0.016); last = ts;
+    if (auto && !arrastrando) yaw += dt * 0.3;
+    const d = objetivo - cierre;
+    if (d) cierre = (reduce || Math.abs(d) < 0.002) ? objetivo : cierre + Math.sign(d) * Math.min(Math.abs(d), dt / 0.9);
+    dibujar();
+    if (visible && (auto || cierre !== objetivo)) raf = requestAnimationFrame(tick); else last = 0;
+  }
+
+  function medir() {
+    const r = cv.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = Math.round(r.width); H = Math.round(r.height);
+    cv.width = W * dpr; cv.height = H * dpr;
+    dibujar(); pedir();
+  }
+
+  if ("ResizeObserver" in window) new ResizeObserver(medir).observe(cv); else window.addEventListener("resize", medir);
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible) pedir(); }).observe(cv);
+  } else { visible = true; }
+  medir();
+
+  let px = 0, py = 0;
+  cv.addEventListener("pointerdown", e => { arrastrando = true; auto = false; px = e.clientX; py = e.clientY; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener("pointermove", e => {
+    if (!arrastrando) return;
+    yaw += (e.clientX - px) * 0.012;
+    if (e.pointerType === "mouse") pitch = clamp(pitch + (e.clientY - py) * 0.008, 0.35, 1.45);
+    px = e.clientX; py = e.clientY; dibujar();
+  });
+  ["pointerup", "pointercancel", "lostpointercapture"].forEach(ev => cv.addEventListener(ev, () => { arrastrando = false; }));
+  cv.addEventListener("keydown", e => {
+    const m = { ArrowLeft: [-0.15, 0], ArrowRight: [0.15, 0], ArrowUp: [0, -0.08], ArrowDown: [0, 0.08] }[e.key];
+    if (!m) return;
+    e.preventDefault(); auto = false; yaw += m[0]; pitch = clamp(pitch + m[1], 0.35, 1.45); dibujar();
+  });
+
+  const swBase = document.getElementById("swBase"), swTapa = document.getElementById("swTapa");
+  function crear(cont, cual) {
+    COLORES.forEach(([nombre, hex], i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "sw"; b.style.background = hex; b.title = nombre; b.setAttribute("aria-label", nombre);
+      b.addEventListener("click", () => { if (cual === "base") iBase = i; else iTapa = i; actualizar(); });
+      cont.append(b);
+    });
+  }
+
+  function actualizar() {
+    col.base = rgbDe(COLORES[iBase][1]); col.tapa = rgbDe(COLORES[iTapa][1]);
+    [...swBase.children].forEach((b, i) => b.setAttribute("aria-pressed", i === iBase));
+    [...swTapa.children].forEach((b, i) => b.setAttribute("aria-pressed", i === iTapa));
+    const nb = COLORES[iBase][0], nt = COLORES[iTapa][0];
+    const negrita = t => Object.assign(document.createElement("b"), { textContent: t });
+    document.getElementById("resumen").replaceChildren("Base ", negrita(nb), " · Tapa ", negrita(nt));
+    const msg = nb === nt ? "Hola, quiero cotizar una placa NFC en color " + nb + "." : "Hola, quiero cotizar una placa NFC con base " + nb + " y tapa " + nt + ".";
+    document.getElementById("btnCotizar").href = WA + "?text=" + encodeURIComponent(msg);
+    cv.setAttribute("aria-label", "Vista 3D de la placa: base " + nb + ", tapa " + nt);
+    dibujar(); pedir();
+  }
+
+  crear(swBase, "base"); crear(swTapa, "tapa");
+  document.getElementById("btnSwap").addEventListener("click", () => { [iBase, iTapa] = [iTapa, iBase]; actualizar(); });
+  const btnTapa = document.getElementById("btnTapa");
+  btnTapa.addEventListener("click", () => {
+    objetivo = objetivo ? 0 : 1;
+    btnTapa.textContent = objetivo ? "Abrir placa" : "Cerrar placa";
+    pedir();
+  });
+  actualizar();
+})();
+
+// ===== APARECER AL HACER SCROLL =====
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+}), { threshold: .15 });
+document.querySelectorAll(".rev").forEach(el => io.observe(el));
