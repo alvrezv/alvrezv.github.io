@@ -281,29 +281,9 @@
     </div>
   </section>
 
-  <section id="como-funciona">
-    <div class="wrap">
-      <h2 class="rev">Cómo funciona, en simple.</h2>
-      <div class="pasos">
-        <div class="paso rev">
-          <svg class="ilus" viewBox="0 0 160 100"><path d="M14 84h132"/><rect x="48" y="34" width="64" height="44" rx="9"/><circle cx="80" cy="62" r="6"/><path d="M76 56q4 3 0 6"/></svg>
-          <h3>Pones la placa</h3><p>En tu mostrador, tu mesa o tu vitrina.</p>
-        </div>
-        <div class="paso rev">
-          <svg class="ilus" viewBox="0 0 160 100"><rect x="16" y="54" width="52" height="34" rx="8"/><rect x="98" y="12" width="36" height="64" rx="9" transform="rotate(-8 116 44)"/><path d="M76 62q8-8 0-18M86 66q14-14 0-34"/></svg>
-          <h3>Tu cliente acerca el celular</h3><p>Sin apps, sin escanear nada.</p>
-        </div>
-        <div class="paso rev">
-          <svg class="ilus" viewBox="0 0 160 100"><rect x="56" y="6" width="48" height="88" rx="10"/><rect x="65" y="28" width="30" height="11" rx="5"/><rect x="65" y="45" width="30" height="11" rx="5"/><rect x="65" y="62" width="30" height="11" rx="5"/></svg>
-          <h3>Se abre tu página</h3><p>Con todo lo que necesita para elegir, reservar o escribirte.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <section id="tecnologia">
     <div class="wrap">
-      <h2 class="rev">Qué pasa cuando tocas la placa.</h2>
+      <h2 class="rev">Cómo funciona, en simple.</h2>
       <ol class="linea">
         <li class="hito rev"><h3>Hay un chip adentro</h3><p>Un chip NFC con una antena diminuta. Sin batería y sin cables.</p></li>
         <li class="hito rev"><h3>Acercas el celular</h3><p>A pocos centímetros, el celular emite una señal de radio muy corta.</p></li>
@@ -333,11 +313,6 @@
           <li><span>Celulares</span><span>iPhone y Android</span></li>
           <li><span>Hecha en</span><span>Viña del Mar, Chile</span></li>
         </ul>
-        <div class="colores">
-          <h3>Colores disponibles</h3>
-          <ul class="chips" id="colores"></ul>
-          <a class="btn small" href="#disena">Elige y mezcla tus colores</a>
-        </div>
         <p class="nota">El PLA es un plástico de origen vegetal, ideal para uso en interior. Se deforma con calor, así que no la dejes al sol directo ni dentro de un auto.</p>
       </div>
       <figure class="foto rev">
@@ -462,7 +437,6 @@
     // 2) Precio del Pack NFC como quieres que se vea (ej: "$14.990"). Vacío = muestra "Consultar precio"
     const PRECIO = "";
     // 3) Colores disponibles: una línea por color ["Nombre", "#código"]. Para agregar uno, copia una línea y cámbiala
-    //    (el código debe tener 6 dígitos: #rrggbb). Estos mismos colores se usan en el diseñador 3D.
     const COLORES = [
       ["Negro", "#2d2f31"],
       ["Blanco", "#e7e4df"],
@@ -480,14 +454,6 @@
       a.href = WA + "?text=" + encodeURIComponent(a.dataset.wa);
     });
     document.querySelectorAll("[data-precio]").forEach(el => { if (PRECIO) el.textContent = PRECIO; });
-
-    // Colores disponibles
-    const listaColores = document.getElementById("colores");
-    COLORES.forEach(([nombre, hex]) => {
-      const li = document.createElement("li"); li.className = "chip";
-      const punto = document.createElement("i"); punto.style.background = hex;
-      li.append(punto, nombre); listaColores.append(li);
-    });
 
     // ===== DISEÑADOR 3D (sin librerías: la placa se dibuja en un canvas) =====
     (function () {
