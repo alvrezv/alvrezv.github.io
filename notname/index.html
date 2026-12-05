@@ -14,27 +14,28 @@
 </head>
 <body>
 
+  <!-- BARRA SUPERIOR FIJA (IGUAL EN PC Y MÓVIL) -->
   <nav>
     <div class="wrap">
-      <a class="logo" href="#inicio" data-vista="inicio">
-        <img src="img/logo.png" alt="NotName" onerror="this.style.display='none';this.nextElementSibling.style.display='inline'">
-        <span class="logo-txt">NOTNAME</span>
-      </a>
-      <ul>
-        <li><a href="#inicio" data-vista="inicio" class="activo">Inicio</a></li>
-        <li><a href="#tecnologia" data-vista="inicio" data-ancla="#tecnologia">Cómo funciona</a></li>
-        <li><a href="#catalogo" data-vista="catalogo">Catálogo</a></li>
-        <li><a href="#disena" data-vista="disena">Diséñala</a></li>
-        <li><a href="#faq" data-vista="inicio" data-ancla="#faq">Preguntas</a></li>
-      </ul>
-      <a class="btn small" data-wa="Hola, quiero saber más de NotName">Escríbenos</a>
+      <div class="nav-top">
+        <a class="logo" href="#inicio" data-vista="inicio">
+          <img src="img/logo.png" alt="NotName" onerror="this.style.display='none';this.nextElementSibling.style.display='inline'">
+          <span class="logo-txt">NOTNAME</span>
+        </a>
+        <div class="nav-tabs" role="navigation" aria-label="Secciones principales">
+          <a href="#inicio" data-vista="inicio" class="activo">Inicio</a>
+          <a href="#catalogo" data-vista="catalogo">Catálogo</a>
+          <a href="#disena" data-vista="disena">Diséñala</a>
+        </div>
+        <a class="btn small nav-cta" data-wa="Hola, quiero saber más de NotName">Escríbenos</a>
+      </div>
     </div>
   </nav>
 
   <!-- ==================== VISTA 1: INICIO ==================== -->
   <main class="vista activa" id="vista-inicio">
 
-    <!-- HERO CON ACERCAMIENTO DE CELULAR AL HACER SCROLL -->
+    <!-- HERO CON ACERCAMIENTO LENTO DE CELULAR AL HACER SCROLL -->
     <header class="hero-scroll" id="heroScroll">
       <div class="hero-sticky">
         <div class="wrap">
@@ -45,7 +46,7 @@
               <a class="btn" href="#catalogo" data-vista="catalogo">Ver catálogo</a>
               <a class="btn ghost" href="#disena" data-vista="disena">Diseña tu placa</a>
             </div>
-            <div class="scroll-hint">Baja para ver cómo se activa <span>↓</span></div>
+            <div class="scroll-hint">Baja despacio para ver cómo se activa <span>↓</span></div>
           </div>
 
           <div class="stage">
@@ -275,13 +276,6 @@
       </div>
     </div>
   </section>
-
-  <!-- MENÚ MÓVIL INFERIOR PARA CAMBIAR DE VISTA EN CELULAR -->
-  <div class="nav-movil" role="navigation" aria-label="Navegación rápida">
-    <button type="button" data-vista="inicio" class="activo">Inicio</button>
-    <button type="button" data-vista="catalogo">Catálogo</button>
-    <button type="button" data-vista="disena">Diséñala</button>
-  </div>
 
   <footer>
     <div class="wrap">
