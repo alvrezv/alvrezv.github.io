@@ -69,6 +69,17 @@ const COLORES = [
   ["Naranja", "#dc6104", "img/color-naranja.jpg"],
   ["Rojo", "#bf292a", "img/color-rojo.jpg"]
 ];
+
+// 5) Opciones de grabado para la tapa en el diseñador 3D
+const DISENOS_TAPA = [
+  { id: "menu", nombre: "Menú", titulo: "MENU", sub: "TAP HERE" },
+  { id: "contacto", nombre: "Contacto", titulo: "CONTACTO", sub: "ACERCA TU CELULAR" },
+  { id: "wifi", nombre: "WiFi", titulo: "WIFI", sub: "CONÉCTATE AQUÍ" },
+  { id: "instagram", nombre: "Instagram", titulo: "INSTAGRAM", sub: "SÍGUENOS" },
+  { id: "resenas", nombre: "Reseñas", titulo: "RESEÑAS", sub: "CALIFÍCANOS" },
+  { id: "reservas", nombre: "Reservas", titulo: "RESERVAS", sub: "AGENDA AQUÍ" },
+  { id: "custom", nombre: "Personalizado", titulo: "TU MARCA", sub: "TAP HERE" }
+];
 // =========================================
 
 document.querySelectorAll("[data-wa]").forEach(a => {
@@ -93,7 +104,6 @@ function cambiarVista(nombre, ancla) {
     el.classList.toggle("activa", k === nombre);
   });
 
-  // Marca el enlace activo en barra superior y móvil
   const vistaMenu = nombre === "detalle" ? "catalogo" : nombre;
   document.querySelectorAll("[data-vista]").forEach(el => {
     const esAncla = Boolean(el.dataset.ancla);
@@ -109,8 +119,9 @@ function cambiarVista(nombre, ancla) {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  // Fuerza recalcular el canvas 3D si se entra a Diséñala
-  if (nombre === "disena") window.dispatchEvent(new Event("resize"));
+  if (nombre === "disena") {
+    requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
+  }
 }
 
 document.addEventListener("click", e => {
@@ -164,7 +175,7 @@ if (gridCat) {
     card.className = "prod-card";
     const imgHtml = p.foto
       ? `<img src="${p.foto}" alt="${p.nombre}" onerror="this.remove()">`
-      : `<span style="color:var(--suave);font-weight:700;letter-spacing:2px;">NOTNAME NFC</span>`;
+      : `<span style="color:var(--suave);font-weight:700;letter-spacing:2px;font-size:.82rem;">NOTNAME NFC</span>`;
     card.innerHTML = `
       <div class="prod-media">
         ${p.estado ? `<span class="prod-badge">${p.estado}</span>` : ""}
@@ -186,7 +197,6 @@ if (gridCat) {
   });
 }
 
-// Render de las 8 fotos reales de colores en el Catálogo
 const galColores = document.getElementById("galeriaColores");
 if (galColores) {
   COLORES.forEach(([nombre, hex, foto]) => {
@@ -199,7 +209,7 @@ if (galColores) {
   });
 }
 
-// ===== ANIMACIÓN SCROLL HERO TIPO TUK =====
+// ===== ANIMACIÓN SCROLL HERO MÁS LENTA Y CONTROLADA =====
 (function () {
   const wrap = document.getElementById("heroScroll");
   const phone = document.getElementById("iphoneHero");
@@ -213,17 +223,19 @@ if (galColores) {
     const total = Math.max(1, rect.height - window.innerHeight);
     const p = clamp(-rect.top / total, 0, 1);
 
-    const t = clamp((p - 0.08) / 0.64, 0, 1);
+    // Empieza a subir después de bajar un tramo (p > 0.14) y recorre despacio hasta p = 0.90
+    const t = clamp((p - 0.14) / 0.76, 0, 1);
     const ease = t * t * (3 - 2 * t);
 
-    const tx = 44 - 22 * ease;
-    const ty = 175 - 140 * ease;
+    const tx = 48 - 26 * ease;
+    const ty = 220 - 185 * ease;
     const rot = -15 + 7 * ease;
-    const sc = 0.9 + 0.1 * ease;
+    const sc = 0.88 + 0.12 * ease;
 
-    phone.style.opacity = clamp(ease * 1.35, 0, 1).toFixed(3);
+    phone.style.opacity = clamp(ease * 1.15, 0, 1).toFixed(3);
     phone.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) rotate(${rot.toFixed(1)}deg) scale(${sc.toFixed(3)})`;
-    phone.classList.toggle("notified", ease > 0.68);
+    // El aviso NFC aparece recién cuando el celular ya llegó arriba junto a la placa
+    phone.classList.toggle("notified", ease > 0.84);
 
     placa.style.transform = `scale(${(1 - 0.05 * ease).toFixed(3)}) translateY(${(-8 * ease).toFixed(1)}px)`;
   }
@@ -243,10 +255,11 @@ if (galColores) {
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const rgbDe = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
 
-  let iBase = 0, iTapa = Math.min(2, COLORES.length - 1);
+  let iBase = 0, iTapa = Math.min(2, COLORES.length - 1), iDiseno = 0;
+  let textoPersonalizado = "";
   let yaw = -0.55, pitch = 0.9;
   let cierre = 0, objetivo = 0;
-  let auto = !reduce, arrastrando = false, visible = false, raf = 0, last = 0;
+  let auto = !reduce, arrastrando = false, visible = true, raf = 0, last = 0;
   let W = 0, H = 0, dpr = 1;
   const col = { base: rgbDe(COLORES[iBase][1]), tapa: rgbDe(COLORES[iTapa][1]) };
 
@@ -295,14 +308,37 @@ if (galColores) {
 
   tapaTop.decal = (to, ppu) => {
     const z = LT + 0.003, c = col.tapa, oscuro = (c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11) < 120;
-    ctx.strokeStyle = oscuro ? "rgba(255,255,255,.30)" : "rgba(0,0,0,.28)";
-    ctx.lineWidth = Math.max(0.8, ppu * 0.022); ctx.lineCap = "round"; ctx.lineJoin = "round";
-    const ov = Array.from({ length: 40 }, (_, i) => { const a = i * 2 * Math.PI / 40; return to(0.20 + 0.50 * Math.cos(a), -0.36 + 0.30 * Math.sin(a), z); });
+    const tinta = oscuro ? "rgba(255,255,255,.78)" : "rgba(15,15,15,.72)";
+    const tintaSuave = oscuro ? "rgba(255,255,255,.45)" : "rgba(15,15,15,.45)";
+    ctx.strokeStyle = tintaSuave;
+    ctx.lineWidth = Math.max(0.8, ppu * 0.02); ctx.lineCap = "round"; ctx.lineJoin = "round";
+
+    const ov = Array.from({ length: 40 }, (_, i) => { const a = i * 2 * Math.PI / 40; return to(0.18 + 0.42 * Math.cos(a), -0.44 + 0.24 * Math.sin(a), z); });
     trazar(ov); ctx.closePath(); ctx.stroke();
-    [0.10, 0.18, 0.26].forEach(r => {
-      trazar(Array.from({ length: 9 }, (_, i) => { const a = (-45 + 90 * i / 8) * Math.PI / 180; return to(-0.06 + r * Math.cos(a), -0.36 + r * Math.sin(a), z); }));
+    [0.09, 0.16, 0.23].forEach(r => {
+      trazar(Array.from({ length: 9 }, (_, i) => { const a = (-45 + 90 * i / 8) * Math.PI / 180; return to(-0.04 + r * Math.cos(a), -0.44 + r * Math.sin(a), z); }));
       ctx.stroke();
     });
+
+    const dis = DISENOS_TAPA[iDiseno] || DISENOS_TAPA[0];
+    const titulo = dis.id === "custom" ? (textoPersonalizado.trim().toUpperCase() || "TU MARCA") : dis.titulo;
+    const o = to(0, 0.22, z), vx = to(0.5, 0.22, z), vy = to(0, 0.72, z);
+    const ux = [(vx[0] - o[0]) / 0.5, (vx[1] - o[1]) / 0.5];
+    const uy = [(vy[0] - o[0]) / 0.5, (vy[1] - o[1]) / 0.5];
+
+    ctx.save();
+    ctx.transform(ux[0], ux[1], -uy[0], -uy[1], o[0], o[1]);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = tinta;
+    const size = titulo.length > 9 ? 0.22 : (titulo.length > 6 ? 0.27 : 0.34);
+    ctx.font = `800 ${size}px system-ui, -apple-system, sans-serif`;
+    ctx.fillText(titulo, 0, -0.02, 1.45);
+
+    ctx.fillStyle = tintaSuave;
+    ctx.font = "700 0.085px system-ui, -apple-system, sans-serif";
+    ctx.fillText(dis.sub, 0, 0.22, 1.45);
+    ctx.restore();
   };
 
   const norm = v => { const l = Math.hypot(...v); return v.map(x => x / l); };
@@ -323,9 +359,18 @@ if (galColores) {
       const X = xr, Y = yr * sp + z * cp, Z = -yr * cp + z * sp, s = D / (D - Z);
       return [W / 2 + X * s * ppu, H * 0.56 - Y * s * ppu, X, Y, Z];
     };
+
+    const arcoZ = Math.sin(Math.PI * e) * 0.85;
     const objetos = [
       { caras: bandeja, ox: 0, oy: 0, oz: 0, a: 0, poly: P },
-      { caras: tapa, ox: lerp(2.15, 0, e), oy: lerp(0.35, 0, e), oz: lerp(0, FLOOR, e) + Math.sin(Math.PI * e) * 0.6, a: lerp(0.38, 0, e), poly: L }
+      {
+        caras: tapa,
+        ox: lerp(2.25, 0, e),
+        oy: lerp(0.35, 0, e),
+        oz: lerp(0, FLOOR, e) + arcoZ,
+        a: lerp(0.38, 0, e),
+        poly: L
+      }
     ];
 
     const BIG = 5000;
@@ -353,7 +398,8 @@ if (galColores) {
         const v0 = pts[0];
         if (NX * -v0[2] + NY * -v0[3] + NZ * (D - v0[4]) <= 0) return;
         const k = 0.5 + 0.5 * Math.max(0, nx * LUZ1[0] + ny * LUZ1[1] + nz * LUZ1[2]) + 0.15 * Math.max(0, nx * LUZ2[0] + ny * LUZ2[1] + nz * LUZ2[2]);
-        lista.push({ z: pts.reduce((t, q) => t + q[4], 0) / pts.length, pts, c: tono(col[f.tag], k), f, to });
+        const biasZ = (o.oz > TOP && f.tag === "tapa") ? 0.35 : 0;
+        lista.push({ z: (pts.reduce((t, q) => t + q[4], 0) / pts.length) + biasZ, pts, c: tono(col[f.tag], k), f, to });
       });
     });
     lista.sort((a, b) => a.z - b.z);
@@ -371,24 +417,32 @@ if (galColores) {
     const dt = Math.min(0.05, last ? (ts - last) / 1000 : 0.016); last = ts;
     if (auto && !arrastrando) yaw += dt * 0.3;
     const d = objetivo - cierre;
-    if (d) cierre = (reduce || Math.abs(d) < 0.002) ? objetivo : cierre + Math.sign(d) * Math.min(Math.abs(d), dt / 0.9);
+    if (Math.abs(d) > 0.0001) {
+      cierre = (reduce || Math.abs(d) < 0.002) ? objetivo : cierre + Math.sign(d) * Math.min(Math.abs(d), dt / 0.85);
+    }
     dibujar();
-    if (visible && (auto || cierre !== objetivo)) raf = requestAnimationFrame(tick); else last = 0;
+    if (visible && (auto || Math.abs(objetivo - cierre) > 0.0001)) {
+      raf = requestAnimationFrame(tick);
+    } else {
+      last = 0;
+    }
   }
 
   function medir() {
     const r = cv.getBoundingClientRect();
     if (!r.width || !r.height) return;
+    visible = true;
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     W = Math.round(r.width); H = Math.round(r.height);
     cv.width = W * dpr; cv.height = H * dpr;
     dibujar(); pedir();
   }
 
-  if ("ResizeObserver" in window) new ResizeObserver(medir).observe(cv); else window.addEventListener("resize", medir);
+  if ("ResizeObserver" in window) new ResizeObserver(medir).observe(cv);
+  window.addEventListener("resize", medir);
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible) pedir(); }).observe(cv);
-  } else { visible = true; }
+  }
   medir();
 
   let px = 0, py = 0;
@@ -406,6 +460,32 @@ if (galColores) {
     e.preventDefault(); auto = false; yaw += m[0]; pitch = clamp(pitch + m[1], 0.35, 1.45); dibujar();
   });
 
+  const chipsDiseno = document.getElementById("chipsDiseno");
+  const inputCustom = document.getElementById("textoCustom");
+  if (chipsDiseno) {
+    DISENOS_TAPA.forEach((d, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip";
+      b.textContent = d.nombre;
+      b.addEventListener("click", () => {
+        iDiseno = i;
+        if (inputCustom) {
+          inputCustom.hidden = d.id !== "custom";
+          if (d.id === "custom") inputCustom.focus();
+        }
+        actualizar();
+      });
+      chipsDiseno.append(b);
+    });
+  }
+  if (inputCustom) {
+    inputCustom.addEventListener("input", () => {
+      textoPersonalizado = inputCustom.value;
+      actualizar();
+    });
+  }
+
   const swBase = document.getElementById("swBase"), swTapa = document.getElementById("swTapa");
   function crear(cont, cual) {
     COLORES.forEach(([nombre, hex], i) => {
@@ -420,12 +500,24 @@ if (galColores) {
     col.base = rgbDe(COLORES[iBase][1]); col.tapa = rgbDe(COLORES[iTapa][1]);
     [...swBase.children].forEach((b, i) => b.setAttribute("aria-pressed", i === iBase));
     [...swTapa.children].forEach((b, i) => b.setAttribute("aria-pressed", i === iTapa));
+    if (chipsDiseno) {
+      [...chipsDiseno.children].forEach((b, i) => b.setAttribute("aria-pressed", i === iDiseno));
+    }
+
     const nb = COLORES[iBase][0], nt = COLORES[iTapa][0];
+    const dis = DISENOS_TAPA[iDiseno] || DISENOS_TAPA[0];
+    const textoDis = dis.id === "custom"
+      ? (textoPersonalizado.trim() ? `Personalizado ("${textoPersonalizado.trim()}")` : "Personalizado")
+      : dis.nombre;
+
     const negrita = t => Object.assign(document.createElement("b"), { textContent: t });
-    document.getElementById("resumen").replaceChildren("Base ", negrita(nb), " · Tapa ", negrita(nt));
-    const msg = nb === nt ? "Hola, quiero cotizar una placa NFC en color " + nb + "." : "Hola, quiero cotizar una placa NFC con base " + nb + " y tapa " + nt + ".";
+    document.getElementById("resumen").replaceChildren("Diseño ", negrita(textoDis), " · Base ", negrita(nb), " · Tapa ", negrita(nt));
+
+    const msg = nb === nt
+      ? `Hola, quiero cotizar una placa NFC (${textoDis}) en color ${nb}.`
+      : `Hola, quiero cotizar una placa NFC (${textoDis}) con base ${nb} y tapa ${nt}.`;
     document.getElementById("btnCotizar").href = WA + "?text=" + encodeURIComponent(msg);
-    cv.setAttribute("aria-label", "Vista 3D de la placa: base " + nb + ", tapa " + nt);
+    cv.setAttribute("aria-label", `Vista 3D de la placa ${textoDis}: base ${nb}, tapa ${nt}`);
     dibujar(); pedir();
   }
 
@@ -433,6 +525,7 @@ if (galColores) {
   document.getElementById("btnSwap").addEventListener("click", () => { [iBase, iTapa] = [iTapa, iBase]; actualizar(); });
   const btnTapa = document.getElementById("btnTapa");
   btnTapa.addEventListener("click", () => {
+    visible = true;
     objetivo = objetivo ? 0 : 1;
     btnTapa.textContent = objetivo ? "Abrir placa" : "Cerrar placa";
     pedir();
