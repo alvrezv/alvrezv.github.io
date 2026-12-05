@@ -240,7 +240,7 @@
         <div>
           <span class="kicker">PERSONALIZA EN VIVO</span>
           <h1>Diseña tu placa.</h1>
-          <p class="lead">Combina el color de la base y la tapa, ábrela o ciérrala y cotiza tu combinación directo por WhatsApp.</p>
+          <p class="lead">Combina el color de la base y la tapa, elige el grabado y cotiza tu placa directo por WhatsApp.</p>
         </div>
         <a class="btn ghost small" href="#catalogo" data-vista="catalogo">← Ver catálogo</a>
       </div>
@@ -252,6 +252,11 @@
           <button class="btn small" id="btnTapa" type="button">Cerrar placa</button>
         </div>
         <div class="panel">
+          <div class="grupo">
+            <h3>Diseño en la tapa</h3>
+            <div class="chips" id="chipsDiseno" role="group" aria-label="Diseño grabado en la tapa"></div>
+            <input class="input-custom" id="textoCustom" type="text" maxlength="16" placeholder="Escribe tu texto (ej: WIFI, CARTA, @TU_LOCAL)" hidden>
+          </div>
           <div class="grupo">
             <h3>Base</h3>
             <div class="swatches" id="swBase" role="group" aria-label="Color de la base"></div>
