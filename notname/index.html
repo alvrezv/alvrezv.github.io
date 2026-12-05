@@ -8,7 +8,7 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="NOTNAME | Placas NFC para tu negocio">
   <meta property="og:description" content="Tus clientes acercan el celular a la placa y ven tus servicios, reservan o te escriben. Sin apps.">
-  <meta property="og:image" content="https://alvrezv.github.io/notname/placa-morada.jpg">
+  <meta property="og:image" content="https://alvrezv.github.io/notname/placa.jpg">
   <meta property="og:url" content="https://alvrezv.github.io/notname/">
   <style>
     :root { --fondo:#0b0b0b; --fondo2:#141414; --texto:#f2f2f0; --suave:#9a9a96; --linea:rgba(255,255,255,.14); --acento:#f2f2f0; }
@@ -68,7 +68,6 @@
 
     /* SECCIONES */
     section { padding: 88px 0; }
-    body > section:nth-of-type(odd) { background: var(--fondo2); }
     h2 { font-size: clamp(1.8rem, 5vw, 2.8rem); font-weight: 800; letter-spacing: -1px; line-height: 1.1; margin-bottom: 40px; max-width: 640px; }
     .tarjetas { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
     .card { border: 1px solid var(--linea); border-radius: 20px; padding: 28px; background: var(--fondo); transition: transform .25s, border-color .25s; }
@@ -81,7 +80,8 @@
     @keyframes salta { 50% { transform: translateY(-6px) scale(1.08); } }
 
     /* PASOS */
-    .pasos { display: grid; gap: 32px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); counter-reset: paso; }
+    .pasos { display: grid; gap: 28px; grid-template-columns: 1fr; counter-reset: paso; }
+    @media (min-width: 560px) { .pasos { grid-template-columns: repeat(3, 1fr); } }
     .paso { counter-increment: paso; padding-top: 20px; border-top: 1px solid var(--linea); }
     .paso::before { content: "0" counter(paso); font-weight: 800; font-size: 2.4rem; color: var(--suave); display: block; margin-bottom: 8px; }
     .ilus { width: 100%; max-width: 170px; height: auto; fill: none; stroke: var(--texto); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: block; margin: 12px 0 16px; }
@@ -115,6 +115,52 @@
     .garantias li::before { content: "✓ "; font-weight: 800; color: var(--texto); }
     .sub { font-size: 1.3rem; font-weight: 800; margin: 56px 0 20px; }
 
+    /* ELIGE TU COLOR */
+    .paleta { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+    .paleta figure { position: relative; overflow: hidden; border-radius: 20px; background: #efeee9; }
+    .paleta img { width: 100%; aspect-ratio: 5 / 4; object-fit: cover; display: block; transition: transform .5s; }
+    .paleta figure:hover img { transform: scale(1.06); }
+    .paleta figcaption { position: absolute; left: 12px; bottom: 12px; display: flex; align-items: center; gap: 8px; padding: 6px 14px 6px 8px;
+                         border-radius: 999px; background: rgba(11,11,11,.82); backdrop-filter: blur(6px); font-size: .85rem; font-weight: 700; }
+    .paleta figcaption i { width: 14px; height: 14px; border-radius: 50%; display: block; border: 1px solid rgba(255,255,255,.4); }
+
+    /* VISTAS (cada una funciona como una página) */
+    .vista { display: none; }
+    .vista.on { display: block; animation: entra .45s ease; }
+    @keyframes entra { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    .vista > section:nth-of-type(odd) { background: var(--fondo2); }
+    section[id] { scroll-margin-top: 64px; }
+    nav ul a.act { color: var(--texto); }
+    .volver-fila { padding-top: 28px; }
+    .volver { color: var(--suave); text-decoration: none; font-size: .9rem; }
+    .volver:hover { color: var(--texto); }
+    .sub-h { color: var(--suave); margin: -24px 0 36px; max-width: 560px; }
+
+    /* CATÁLOGO */
+    .catalogo { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+    .prod { display: flex; flex-direction: column; border: 1px solid var(--linea); border-radius: 24px; padding: 14px; background: var(--fondo); transition: transform .25s, border-color .25s; }
+    .prod:hover { transform: translateY(-6px); border-color: var(--texto); }
+    .prod .img { position: relative; border-radius: 16px; overflow: hidden; background: #efeee9; aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center; }
+    .prod .img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .prod .img svg { width: 38%; height: 38%; fill: none; stroke: #9a9a96; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    .prod .etq { position: absolute; top: 10px; left: 10px; background: #0b0b0b; color: var(--texto); font-size: .72rem; font-weight: 800; letter-spacing: 1px; padding: 5px 10px; border-radius: 999px; }
+    .prod h3 { font-size: 1.05rem; margin: 16px 6px 6px; line-height: 1.25; }
+    .prod p { color: var(--suave); font-size: .9rem; margin: 0 6px 14px; }
+    .prod .precio { font-size: 1.4rem; font-weight: 800; margin: auto 6px 14px; letter-spacing: -.5px; }
+    .prod .btn { text-align: center; width: 100%; }
+
+    /* ÍCONOS EN TARJETAS */
+    .destino .ib { display: flex; width: 44px; height: 44px; border-radius: 12px; background: rgba(255,255,255,.07); border: 1px solid var(--linea); align-items: center; justify-content: center; margin-bottom: 14px; }
+    .destino .ib svg { width: 22px; height: 22px; fill: none; stroke: var(--texto); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* BOTONES FLOTANTES */
+    .flota-contacto { position: fixed; right: 16px; bottom: 16px; z-index: 30; display: flex; flex-direction: column; gap: 10px; }
+    .flota-contacto a { width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 24px rgba(0,0,0,.5); transition: transform .15s; }
+    .flota-contacto a:hover { transform: scale(1.08); }
+    .flota-contacto svg { width: 26px; height: 26px; fill: none; stroke: #fff; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    .fc-wa { background: #25d366; }
+    .fc-ig { background: linear-gradient(135deg, #7a3cff, #e1306c 55%, #f7a23b); }
+
     /* DISEÑADOR 3D */
     .disena { display: grid; gap: 28px; align-items: start; }
     .visor { position: relative; border-radius: 24px; overflow: hidden; aspect-ratio: 4 / 3;
@@ -144,7 +190,9 @@
                     background: var(--fondo); border: 1px solid var(--texto); display: flex; align-items: center; justify-content: center; font-size: .75rem; font-weight: 800; }
     .hito h3 { font-size: 1.1rem; margin-bottom: 4px; }
     .hito p { color: var(--suave); font-size: .95rem; }
-    .destinos { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+    .destinos { display: grid; gap: 12px; grid-template-columns: 1fr; }
+    @media (min-width: 560px) { .destinos { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 900px) { .destinos { grid-template-columns: repeat(4, 1fr); } }
     .destino { border: 1px solid var(--linea); border-radius: 16px; padding: 18px 20px; background: var(--fondo); }
     .destino b { display: block; margin-bottom: 4px; }
     .destino span { color: var(--suave); font-size: .9rem; }
@@ -169,7 +217,7 @@
     .rev.in { opacity: 1; transform: none; }
     @media (prefers-reduced-motion: reduce) {
       .rev { opacity: 1; transform: none; transition: none; }
-      .onda, .flota, .cinta div { animation: none; }
+      .onda, .flota, .cinta div, .vista.on { animation: none; }
     }
     @media (min-width: 820px) {
       .hero .wrap { grid-template-columns: 1.1fr .9fr; }
@@ -189,28 +237,29 @@
 
   <nav>
     <div class="wrap">
-      <a class="logo" href="#">
+      <a class="logo" href="#/inicio">
         <img src="logo.png" alt="NotName" onerror="this.style.display='none';this.nextElementSibling.style.display='inline'">
         <span class="logo-txt">NOTNAME</span>
       </a>
       <ul>
+        <li><a data-nav="inicio" href="#/inicio">Inicio</a></li>
         <li><a href="#tecnologia">Cómo funciona</a></li>
-        <li><a href="#producto">El producto</a></li>
-        <li><a href="#disena">Diséñala</a></li>
-        <li><a href="#comprar">Comprar</a></li>
+        <li><a data-nav="catalogo" href="#/catalogo">Catálogo</a></li>
+        <li><a data-nav="disena" href="#/disena">Diséñala</a></li>
         <li><a href="#faq">Preguntas</a></li>
       </ul>
       <a class="btn small" data-wa="Hola, quiero saber más de NotName">Escríbenos</a>
     </div>
   </nav>
 
+  <main class="vista" data-view="inicio">
   <header class="hero">
     <div class="wrap">
       <div class="rev">
         <h1>Tu negocio, a un toque.</h1>
         <p>Una placa para tu mostrador. Tus clientes acercan el celular y ven tus servicios, reservan o te escriben. Sin descargar nada.</p>
         <div class="acciones">
-          <a class="btn" href="#disena">Diseña y cotiza tu placa</a>
+          <a class="btn" href="#/disena">Diseña y cotiza tu placa</a>
           <button class="btn ghost" id="probar" aria-expanded="false">Acerca el celular</button>
         </div>
       </div>
@@ -271,7 +320,6 @@
       </div>
     </div>
   </section>
-
   <section id="tecnologia">
     <div class="wrap">
       <h2 class="rev">Cómo funciona, en simple.</h2>
@@ -282,18 +330,61 @@
         <li class="hito rev"><h3>Entrega un link</h3><p>El chip guarda una dirección web y se la pasa al celular.</p></li>
         <li class="hito rev"><h3>Se abre tu página</h3><p>La que tú elijas. Y la puedes cambiar cuando quieras.</p></li>
       </ol>
-      <h3 class="sub rev">Y puede abrir lo que tú elijas.</h3>
+      <h3 class="sub rev">Qué puede abrir tu placa.</h3>
       <div class="destinos">
-        <div class="destino rev"><b>Carta o servicios</b><span>Tu oferta y precios siempre al día.</span></div>
-        <div class="destino rev"><b>WhatsApp</b><span>Con el mensaje ya escrito.</span></div>
-        <div class="destino rev"><b>Reservas</b><span>Tu agenda o un formulario simple.</span></div>
-        <div class="destino rev"><b>Cómo llegar</b><span>Abre el mapa con la ruta lista.</span></div>
-        <div class="destino rev"><b>Instagram</b><span>Que te sigan en un toque.</span></div>
-        <div class="destino rev"><b>Reseñas de Google</b><span>Para que dejen su opinión.</span></div>
+        <div class="destino rev"><span class="ib"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span><b>Carta o servicios</b><span>Tu oferta y precios siempre al día.</span></div>
+        <div class="destino rev"><span class="ib"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M9 10c.5 2 2 3.5 4 4"/></svg></span><b>WhatsApp</b><span>Con el mensaje ya escrito.</span></div>
+        <div class="destino rev"><span class="ib"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><b>Reservas</b><span>Tu agenda o un formulario simple.</span></div>
+        <div class="destino rev"><span class="ib"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s6-5.2 6-10a6 6 0 0 0-12 0c0 4.8 6 10 6 10z"/><circle cx="12" cy="11" r="2"/></svg></span><b>Cómo llegar</b><span>Abre el mapa con la ruta lista.</span></div>
+        <div class="destino rev"><span class="ib"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.5"/><circle cx="16.8" cy="7.2" r=".6"/></svg></span><b>Instagram</b><span>Que te sigan en un toque.</span></div>
+        <div class="destino rev"><span class="ib"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></span><b>Reseñas de Google</b><span>Para que dejen su opinión.</span></div>
+        <div class="destino rev"><span class="ib"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span><b>Sitio web o portafolio</b><span>Tu página, tu tienda o tu catálogo en PDF.</span></div>
+        <div class="destino rev"><span class="ib"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.6-1.6 1.8-2.2 3-2.2s2.4.6 3 2.2M14 10h4M14 13h3"/></svg></span><b>Guardar contacto</b><span>Tu teléfono y datos en la agenda del cliente.</span></div>
       </div>
     </div>
   </section>
+  <section class="galeria" id="galeria">
+    <div class="wrap">
+      <h2 class="rev">Así se ve.</h2>
+      <div class="grid">
+        <figure class="rev"><img src="galeria-1.jpg" alt="NotName en un negocio" onerror="this.parentElement.remove()"></figure>
+        <figure class="rev"><img src="galeria-2.jpg" alt="Placa NFC NotName" onerror="this.parentElement.remove()"></figure>
+        <figure class="rev"><img src="galeria-3.jpg" alt="Placa NFC en uso" onerror="this.parentElement.remove()"></figure>
+      </div>
+    </div>
+  </section>
+  <section id="faq">
+    <div class="wrap">
+      <h2 class="rev">Preguntas frecuentes.</h2>
+      <details class="rev"><summary>¿Mis clientes necesitan una app?</summary><p>No. Basta con acercar el celular a la placa.</p></details>
+      <details class="rev"><summary>¿Funciona con iPhone y Android?</summary><p>Sí, con la mayoría de los celulares modernos. Los muy antiguos o sin NFC no la leen.</p></details>
+      <details class="rev"><summary>¿Puedo cambiar la información después?</summary><p>Sí. La placa abre tu página, y esa página se puede actualizar sin tocar la placa.</p></details>
+      <details class="rev"><summary>¿Qué es un chip NTAG215?</summary><p>Es un chip NFC pequeño y muy usado, con espacio de sobra para guardar tu link.</p></details>
+    </div>
+  </section>
+  <section class="cierre" id="contacto">
+    <div class="wrap">
+      <h2 class="rev">¿Probamos con tu negocio?</h2>
+      <div class="acciones" style="justify-content:center">
+        <a class="btn" data-wa="Hola, quiero probar NotName en mi negocio">Escríbenos por WhatsApp</a>
+        <a class="btn ghost" data-ig>Escríbenos por Instagram</a>
+      </div>
+    </div>
+  </section>
+  </main>
 
+  <main class="vista" data-view="catalogo">
+  <section id="catalogo-sec">
+    <div class="wrap">
+      <h2 class="rev">Catálogo.</h2>
+      <p class="sub-h rev">Elige el producto que mejor se adapta a tu negocio.</p>
+      <div class="catalogo" id="catalogoGrid"></div>
+    </div>
+  </section>
+  </main>
+
+  <main class="vista" data-view="placa">
+  <div class="wrap volver-fila"><a class="volver" href="#/catalogo">← Volver al catálogo</a></div>
   <section id="producto">
     <div class="wrap producto">
       <div class="rev">
@@ -307,51 +398,26 @@
         <p class="nota">El PLA es un plástico de origen vegetal, ideal para uso en interior. Se deforma con calor, así que no la dejes al sol directo ni dentro de un auto.</p>
       </div>
       <figure class="foto rev">
-        <img src="placa-morada.jpg" alt="Placa NFC NotName en morado, abierta, con el chip NFC" onerror="this.parentElement.remove()">
+        <img src="placa.jpg" alt="Placa NFC NotName negra, abierta, con el chip NFC" onerror="this.parentElement.remove()">
       </figure>
     </div>
   </section>
-
-  <section id="disena">
+  <section id="elige">
     <div class="wrap">
-      <h2 class="rev">Diseña tu placa.</h2>
-      <div class="disena rev">
-        <div class="visor">
-          <canvas id="visor" role="img" aria-label="Vista 3D de la placa" tabindex="0"></canvas>
-          <span class="pista">Arrastra para girarla</span>
-          <button class="btn small" id="btnTapa" type="button">Cerrar placa</button>
-        </div>
-        <div class="panel">
-          <div class="grupo">
-            <h3>Base</h3>
-            <div class="swatches" id="swBase" role="group" aria-label="Color de la base"></div>
-          </div>
-          <div class="grupo">
-            <h3>Tapa</h3>
-            <div class="swatches" id="swTapa" role="group" aria-label="Color de la tapa"></div>
-          </div>
-          <p class="resumen" id="resumen"></p>
-          <div class="fila">
-            <a class="btn" id="btnCotizar" href="#disena">Cotizar esta placa por WhatsApp</a>
-            <button class="btn ghost small" id="btnSwap" type="button">⇄ Intercambiar</button>
-          </div>
-          <p class="nota">Se abre WhatsApp con tu combinación ya escrita.</p>
-        </div>
+      <h2 class="rev">Elige tu color.</h2>
+      <div class="paleta">
+        <figure class="rev"><img src="color-negro.jpg" alt="Placa NFC en negro" loading="lazy" onerror="this.parentElement.remove()"><figcaption><i style="background:#2d2f31"></i>Negro</figcaption></figure>
+        <figure class="rev"><img src="color-morado.jpg" alt="Placa NFC en morado" loading="lazy" onerror="this.parentElement.remove()"><figcaption><i style="background:#7c52b8"></i>Morado</figcaption></figure>
+        <figure class="rev"><img src="color-rojo.jpg" alt="Placa NFC en rojo" loading="lazy" onerror="this.parentElement.remove()"><figcaption><i style="background:#bf292a"></i>Rojo</figcaption></figure>
+        <figure class="rev"><img src="color-naranja.jpg" alt="Placa NFC en naranja" loading="lazy" onerror="this.parentElement.remove()"><figcaption><i style="background:#dc6104"></i>Naranja</figcaption></figure>
+        <figure class="rev"><img src="color-verde-menta.jpg" alt="Placa NFC en verde menta" loading="lazy" onerror="this.parentElement.remove()"><figcaption><i style="background:#94cda6"></i>Verde menta</figcaption></figure>
+        <figure class="rev"><img src="color-celeste.jpg" alt="Placa NFC en celeste" loading="lazy" onerror="this.parentElement.remove()"><figcaption><i style="background:#7dafd5"></i>Celeste</figcaption></figure>
+        <figure class="rev"><img src="color-azul.jpg" alt="Placa NFC en azul" loading="lazy" onerror="this.parentElement.remove()"><figcaption><i style="background:#2f5fa8"></i>Azul</figcaption></figure>
+        <figure class="rev"><img src="color-blanco.jpg" alt="Placa NFC en blanco" loading="lazy" onerror="this.parentElement.remove()"><figcaption><i style="background:#e7e4df"></i>Blanco</figcaption></figure>
       </div>
+      <p class="nota rev">Imágenes de referencia: el tono exacto puede variar levemente según el filamento y la luz.</p>
     </div>
   </section>
-
-  <section class="galeria" id="galeria">
-    <div class="wrap">
-      <h2 class="rev">Así se ve.</h2>
-      <div class="grid">
-        <figure class="rev"><img src="galeria-1.jpg" alt="NotName en un negocio" onerror="this.parentElement.remove()"></figure>
-        <figure class="rev"><img src="galeria-2.jpg" alt="Placa NFC NotName" onerror="this.parentElement.remove()"></figure>
-        <figure class="rev"><img src="galeria-3.jpg" alt="Placa NFC en uso" onerror="this.parentElement.remove()"></figure>
-      </div>
-    </div>
-  </section>
-
   <section class="pack" id="comprar">
     <div class="wrap">
       <h2 class="rev">Pack NFC: la placa y tu página, todo en uno.</h2>
@@ -379,7 +445,10 @@
           <small>PACK NFC · PLACA + TU PÁGINA</small>
           <div class="valor" data-precio>Consultar precio</div>
         </div>
-        <a class="btn" data-wa="Hola, quiero comprar el Pack NFC">Pedir por WhatsApp</a>
+        <div class="acciones">
+          <a class="btn" data-wa="Hola, quiero comprar el Pack NFC">Pedir por WhatsApp</a>
+          <a class="btn ghost" data-ig>Pedir por Instagram</a>
+        </div>
       </div>
       <ul class="garantias rev">
         <li>Envíos a todo Chile</li>
@@ -393,23 +462,39 @@
       </div>
     </div>
   </section>
+  </main>
 
-  <section id="faq">
+  <main class="vista" data-view="disena">
+  <section id="disena">
     <div class="wrap">
-      <h2 class="rev">Preguntas frecuentes.</h2>
-      <details class="rev"><summary>¿Mis clientes necesitan una app?</summary><p>No. Basta con acercar el celular a la placa.</p></details>
-      <details class="rev"><summary>¿Funciona con iPhone y Android?</summary><p>Sí, con la mayoría de los celulares modernos. Los muy antiguos o sin NFC no la leen.</p></details>
-      <details class="rev"><summary>¿Puedo cambiar la información después?</summary><p>Sí. La placa abre tu página, y esa página se puede actualizar sin tocar la placa.</p></details>
-      <details class="rev"><summary>¿Qué es un chip NTAG215?</summary><p>Es un chip NFC pequeño y muy usado, con espacio de sobra para guardar tu link.</p></details>
+      <h2 class="rev">Diseña tu placa.</h2>
+      <div class="disena rev">
+        <div class="visor">
+          <canvas id="visor" role="img" aria-label="Vista 3D de la placa" tabindex="0"></canvas>
+          <span class="pista">Arrastra para girarla</span>
+          <button class="btn small" id="btnTapa" type="button">Cerrar placa</button>
+        </div>
+        <div class="panel">
+          <div class="grupo">
+            <h3>Base</h3>
+            <div class="swatches" id="swBase" role="group" aria-label="Color de la base"></div>
+          </div>
+          <div class="grupo">
+            <h3>Tapa</h3>
+            <div class="swatches" id="swTapa" role="group" aria-label="Color de la tapa"></div>
+          </div>
+          <p class="resumen" id="resumen"></p>
+          <div class="fila">
+            <a class="btn" id="btnCotizar" href="#/disena">Cotizar esta placa por WhatsApp</a>
+            <a class="btn ghost small" data-ig>Por Instagram</a>
+            <button class="btn ghost small" id="btnSwap" type="button">⇄ Intercambiar</button>
+          </div>
+          <p class="nota">Por WhatsApp se abre el chat con tu combinación ya escrita. Por Instagram, cuéntanos tu combinación en el mensaje.</p>
+        </div>
+      </div>
     </div>
   </section>
-
-  <section class="cierre" id="contacto">
-    <div class="wrap">
-      <h2 class="rev">¿Probamos con tu negocio?</h2>
-      <a class="btn" data-wa="Hola, quiero probar NotName en mi negocio">Escríbenos por WhatsApp</a>
-    </div>
-  </section>
+  </main>
 
   <footer>
     <div class="wrap">
@@ -421,14 +506,20 @@
     </div>
   </footer>
 
+  <div class="flota-contacto">
+    <a class="fc-wa" data-wa="Hola, quiero saber más de NotName" aria-label="Escribir por WhatsApp"><svg viewBox="0 0 24 24"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M9 10c.5 2 2 3.5 4 4"/></svg></a>
+    <a class="fc-ig" data-ig aria-label="Escribir por Instagram"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.5"/><circle cx="16.8" cy="7.2" r=".6"/></svg></a>
+  </div>
+
   <script>
     // ===== AQUÍ CAMBIAS TUS DATOS =====
     // 1) WhatsApp: código de Chile 56 + tu número, sin espacios ni +
     const WA = "https://wa.me/569XXXXXXXX";
+    // 1b) Instagram de NotName (los pedidos llegan por mensaje directo). Solo el nombre de usuario, sin @
+    const INSTAGRAM = "notnamescl";
     // 2) Precio del Pack NFC como quieres que se vea (ej: "$14.990"). Vacío = muestra "Consultar precio"
     const PRECIO = "";
     // 3) Colores disponibles: una línea por color ["Nombre", "#código"]. Para agregar uno, copia una línea y cámbiala
-    //    (el código debe tener 6 dígitos: #rrggbb). Estos colores se usan en el diseñador 3D.
     const COLORES = [
       ["Negro", "#2d2f31"],
       ["Blanco", "#e7e4df"],
@@ -438,12 +529,16 @@
       ["Verde oliva", "#4d563e"],
       ["Celeste", "#7dafd5"],
       ["Verde menta", "#94cda6"],
-      ["Naranja", "#dc6104"]
+      ["Naranja", "#dc6104"],
+      ["Morado", "#7c52b8"]
     ];
     // =========================================
 
     document.querySelectorAll("[data-wa]").forEach(a => {
       a.href = WA + "?text=" + encodeURIComponent(a.dataset.wa);
+    });
+    document.querySelectorAll("[data-ig]").forEach(a => {
+      a.href = "https://ig.me/m/" + INSTAGRAM; a.target = "_blank"; a.rel = "noopener";
     });
     document.querySelectorAll("[data-precio]").forEach(el => { if (PRECIO) el.textContent = PRECIO; });
 
@@ -651,6 +746,53 @@
         pedir();
       });
       actualizar();
+    })();
+
+    // ===== CATÁLOGO: edita aquí tus productos =====
+    // nombre, desc, precio ("" = "Consultar precio"), foto (archivo en la carpeta, "" = sin foto),
+    // ruta (a dónde lleva "Ver detalles"), pronto (true = "Próximamente")
+    const PRODUCTOS = [
+      { nombre: "Placa NFC para negocios + tu página", desc: "Placa impresa en 3D con chip NFC grabado con tu link.", precio: "", foto: "placa.jpg", ruta: "#/placa" },
+      { nombre: "Stickers NFC", desc: "Para pegar donde quieras.", precio: "", foto: "", pronto: true },
+      { nombre: "Llaveros NFC", desc: "Tu link siempre contigo.", precio: "", foto: "", pronto: true },
+      { nombre: "Placa NFC para el collar de tu mascota", desc: "Con los datos de tu mascota y tu contacto.", precio: "", foto: "", pronto: true }
+    ];
+    // ==============================================
+    (function () {
+      const g = document.getElementById("catalogoGrid"); if (!g) return;
+      const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+      PRODUCTOS.forEach(p => {
+        const card = el("div", "prod rev"), img = el("div", "img");
+        if (p.foto) { const i = el("img"); i.src = p.foto; i.alt = p.nombre; i.loading = "lazy"; i.onerror = () => { i.remove(); img.append(ph()); }; img.append(i); }
+        else img.append(ph());
+        if (p.pronto) img.append(el("span", "etq", "PRÓXIMAMENTE"));
+        const b = el("a", "btn small");
+        if (p.pronto) { b.textContent = "Avísame"; b.dataset.wa = "Hola, quiero que me avisen cuando esté disponible: " + p.nombre; b.href = WA + "?text=" + encodeURIComponent(b.dataset.wa); }
+        else { b.textContent = "Ver detalles"; b.href = p.ruta || "#/placa"; }
+        card.append(img, el("h3", "", p.nombre), el("p", "", p.desc), el("div", "precio", p.precio || "Consultar precio"), b);
+        g.append(card);
+      });
+      function ph() {
+        const d = document.createElement("div"); d.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="8" width="32" height="32" rx="8"/><circle cx="24" cy="30" r="4"/><path d="M19 22q5 4 10 0"/></svg>';
+        return d.firstChild;
+      }
+    })();
+
+    // ===== NAVEGACIÓN POR VISTAS (cada botón "abre una página") =====
+    (function () {
+      const vistas = [...document.querySelectorAll(".vista")];
+      function ir() {
+        const r = decodeURIComponent(location.hash.replace(/^#\/?/, "")) || "inicio";
+        let v = vistas.find(x => x.dataset.view === r), el = null;
+        if (!v) { el = document.getElementById(r); v = el && el.closest(".vista"); }
+        if (!v) { v = vistas[0]; el = null; }
+        const cambio = !v.classList.contains("on");
+        vistas.forEach(x => x.classList.toggle("on", x === v));
+        document.querySelectorAll("nav [data-nav]").forEach(a => a.classList.toggle("act", a.dataset.nav === v.dataset.view && !el));
+        if (el) requestAnimationFrame(() => el.scrollIntoView({ behavior: cambio ? "auto" : "smooth" }));
+        else window.scrollTo({ top: 0, behavior: "instant" });
+      }
+      window.addEventListener("hashchange", ir); ir();
     })();
 
     // Celular de demo
