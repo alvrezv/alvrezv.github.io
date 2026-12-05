@@ -8,7 +8,7 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="NOTNAME | Placas NFC para tu negocio">
   <meta property="og:description" content="Tus clientes acercan el celular a la placa y ven tus servicios, reservan o te escriben. Sin apps.">
-  <meta property="og:image" content="https://alvrezv.github.io/notname/placa.jpg">
+  <meta property="og:image" content="https://alvrezv.github.io/notname/placa-morada.jpg">
   <meta property="og:url" content="https://alvrezv.github.io/notname/">
   <style>
     :root { --fondo:#0b0b0b; --fondo2:#141414; --texto:#f2f2f0; --suave:#9a9a96; --linea:rgba(255,255,255,.14); --acento:#f2f2f0; }
@@ -114,15 +114,6 @@
     .garantias { list-style: none; padding: 0; margin-top: 20px; display: flex; flex-wrap: wrap; gap: 8px 28px; color: var(--suave); font-size: .95rem; }
     .garantias li::before { content: "✓ "; font-weight: 800; color: var(--texto); }
     .sub { font-size: 1.3rem; font-weight: 800; margin: 56px 0 20px; }
-
-    /* COLORES */
-    .colores { margin-top: 28px; }
-    .colores h3 { font-size: 1rem; font-weight: 400; color: var(--suave); margin-bottom: 12px; }
-    .chips { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
-    .chip { display: flex; align-items: center; gap: 8px; border: 1px solid var(--linea); border-radius: 999px; padding: 6px 14px 6px 8px; font-size: .9rem; }
-    .chip i { display: block; width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,.35); }
-
-    .colores .btn { margin-top: 16px; }
 
     /* DISEÑADOR 3D */
     .disena { display: grid; gap: 28px; align-items: start; }
@@ -316,7 +307,7 @@
         <p class="nota">El PLA es un plástico de origen vegetal, ideal para uso en interior. Se deforma con calor, así que no la dejes al sol directo ni dentro de un auto.</p>
       </div>
       <figure class="foto rev">
-        <img src="placa.jpg" alt="Placa NFC NotName" onerror="this.parentElement.remove()">
+        <img src="placa-morada.jpg" alt="Placa NFC NotName en morado, abierta, con el chip NFC" onerror="this.parentElement.remove()">
       </figure>
     </div>
   </section>
@@ -437,6 +428,7 @@
     // 2) Precio del Pack NFC como quieres que se vea (ej: "$14.990"). Vacío = muestra "Consultar precio"
     const PRECIO = "";
     // 3) Colores disponibles: una línea por color ["Nombre", "#código"]. Para agregar uno, copia una línea y cámbiala
+    //    (el código debe tener 6 dígitos: #rrggbb). Estos colores se usan en el diseñador 3D.
     const COLORES = [
       ["Negro", "#2d2f31"],
       ["Blanco", "#e7e4df"],
