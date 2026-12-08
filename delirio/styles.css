@@ -37,6 +37,9 @@ body {
   padding: 0 20px;
 }
 
+/* =========================================
+   ENCABEZADO SUPERIOR FIJO
+   ========================================= */
 .topbar {
   position: fixed;
   top: 0;
@@ -81,6 +84,9 @@ body {
   color: var(--bg-main);
 }
 
+/* =========================================
+   PORTADA (HERO) CON FOTO DEL SALÓN
+   ========================================= */
 .hero {
   position: relative;
   min-height: 92dvh;
@@ -88,18 +94,18 @@ body {
   flex-direction: column;
   justify-content: flex-end;
   padding: 100px 24px 36px;
-  background:
-    radial-gradient(circle at 75% 25%, rgba(212, 175, 55, 0.14) 0%, transparent 50%),
-    radial-gradient(circle at 20% 80%, rgba(180, 120, 40, 0.08) 0%, transparent 45%),
-    #0B0B0C;
-  background-size: cover;
-  background-position: center;
+  background: url("img/fondo-salon.jpg") center / cover no-repeat;
 }
 
 .hero-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, #0B0B0C 12%, rgba(11, 11, 12, 0.72) 55%, rgba(11, 11, 12, 0.35) 100%);
+  background: linear-gradient(
+    to top,
+    #0B0B0C 8%,
+    rgba(11, 11, 12, 0.78) 46%,
+    rgba(11, 11, 12, 0.45) 100%
+  );
   z-index: 1;
 }
 
@@ -150,6 +156,7 @@ body {
   border-radius: 14px;
   padding: 10px 18px;
   margin-bottom: 24px;
+  backdrop-filter: blur(6px);
 }
 
 .hero-hour-item {
@@ -247,6 +254,9 @@ body {
   background: linear-gradient(to bottom, var(--accent-gold), transparent);
 }
 
+/* =========================================
+   PROMOCIONES Y DESTACADOS
+   ========================================= */
 .promos-section {
   padding: 44px 0 36px;
 }
@@ -330,6 +340,9 @@ body {
   color: var(--accent-gold);
 }
 
+/* =========================================
+   BARRA DE NAVEGACIÓN FIJA DE CATEGORÍAS
+   ========================================= */
 .category-nav {
   position: sticky;
   top: 62px;
@@ -378,6 +391,9 @@ body {
   font-weight: 600;
 }
 
+/* =========================================
+   CARTA DIGITAL Y TARJETAS DE PLATOS
+   ========================================= */
 .menu-section {
   padding: 28px 0 36px;
 }
@@ -494,20 +510,9 @@ body {
   letter-spacing: 0.02em;
 }
 
-.menu-grid-compact {
-  grid-template-columns: 1fr;
-  gap: 10px;
-}
-
-.dish-card.compact {
-  padding: 14px 18px;
-}
-
-.dish-card.compact .dish-price {
-  margin-top: 0;
-  white-space: nowrap;
-}
-
+/* =========================================
+   CONTACTO, OPINIONES Y UBICACIÓN
+   ========================================= */
 .info-section {
   padding: 40px 0 48px;
   border-top: 1px solid var(--border-subtle);
@@ -617,6 +622,9 @@ body {
   filter: grayscale(30%) contrast(1.05);
 }
 
+/* =========================================
+   FOOTER
+   ========================================= */
 .site-footer {
   padding: 32px 20px 44px;
   text-align: center;
@@ -645,6 +653,53 @@ body {
   letter-spacing: 0.06em;
 }
 
+/* =========================================
+   BOTÓN FLOTANTE DE INSTAGRAM
+   ========================================= */
+.ig-float-btn {
+  position: fixed;
+  right: 20px;
+  bottom: 22px;
+  z-index: 150;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.ig-float-btn svg {
+  width: 28px;
+  height: 28px;
+  fill: #ffffff;
+}
+
+.ig-float-btn:hover {
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 0 12px 26px rgba(214, 36, 159, 0.45);
+}
+
+@media (max-width: 600px) {
+  .ig-float-btn {
+    right: 16px;
+    bottom: 18px;
+    width: 50px;
+    height: 50px;
+  }
+
+  .ig-float-btn svg {
+    width: 25px;
+    height: 25px;
+  }
+}
+
+/* =========================================
+   MODAL PARA FOTOS DE PLATOS
+   ========================================= */
 .dish-modal {
   position: fixed;
   inset: 0;
@@ -680,6 +735,12 @@ body {
   border-radius: 20px;
   overflow: hidden;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+  transform: translateY(14px) scale(0.97);
+  transition: transform 0.28s ease;
+}
+
+.dish-modal.open .modal-box {
+  transform: translateY(0) scale(1);
 }
 
 .modal-close {
@@ -703,17 +764,15 @@ body {
 
 .modal-image-wrap {
   width: 100%;
+  aspect-ratio: 4 / 3;
   background-color: #0B0B0C;
-  display: flex;
-  justify-content: center;
-  align-items: center;
+  overflow: hidden;
 }
 
 .modal-image-wrap img {
   width: 100%;
-  height: auto;
-  max-height: 62dvh;
-  object-fit: contain;
+  height: 100%;
+  object-fit: cover;
   display: block;
 }
 
